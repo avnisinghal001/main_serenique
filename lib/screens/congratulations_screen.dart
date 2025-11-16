@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:iconsax/iconsax.dart';
 import '../utils/app_colors.dart';
-import '../widgets/pop_button.dart';
+import '../services/persona_service.dart';
 import 'main_navigation_screen.dart';
 
 class CongratulationsScreen extends StatefulWidget {
@@ -17,6 +18,13 @@ class _CongratulationsScreenState extends State<CongratulationsScreen>
   late Animation<double> _scaleAnimation;
   late AnimationController _fadeController;
   late Animation<double> _fadeAnimation;
+  late AnimationController _shimmerController;
+  
+  final PersonaService _personaService = PersonaService();
+  Map<String, dynamic>? _persona;
+  bool _isLoading = true;
+  String _personaMessage = '';
+  bool _isPersonaSummaryExpanded = false;
 
   @override
   void initState() {
@@ -42,16 +50,83 @@ class _CongratulationsScreenState extends State<CongratulationsScreen>
       curve: Curves.easeIn,
     );
 
+    _shimmerController = AnimationController(
+      duration: const Duration(milliseconds: 2500),
+      vsync: this,
+    )..repeat();
+
     _scaleController.forward();
     Future.delayed(const Duration(milliseconds: 200), () {
       if (mounted) _fadeController.forward();
     });
+    
+    // Fetch persona
+    _fetchPersona();
+  }
+  
+  Future<void> _fetchPersona() async {
+    try {
+      print('🔄 CongratulationsScreen: Fetching generated persona...');
+      
+      // Add a delay to ensure the persona generation has completed
+      // and the backend has saved it to Firestore
+      await Future.delayed(const Duration(milliseconds: 2500));
+      
+      print('🔍 CongratulationsScreen: Attempting to retrieve persona from backend...');
+      final persona = await _personaService.getPersona();
+      
+      if (persona != null && mounted) {
+        print('✅ CongratulationsScreen: Persona retrieved successfully!');
+        print('   Communication Style: ${persona['personality_profile']['communication_style']}');
+        
+        setState(() {
+          _persona = persona;
+          _personaMessage = _buildPersonaMessage(persona);
+          _isLoading = false;
+        });
+        print('✅ CongratulationsScreen: Persona message generated and UI updated');
+      } else {
+        print('⚠️  CongratulationsScreen: No persona found, using default message');
+        setState(() {
+          _isLoading = false;
+          _personaMessage = 'Your responses will help us personalize your experience and provide better support tailored to your needs.';
+        });
+      }
+    } catch (e, stackTrace) {
+      print('❌ CongratulationsScreen: Error fetching persona');
+      print('   Error: $e');
+      print('   Stack trace: $stackTrace');
+      
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _personaMessage = 'Your responses will help us personalize your experience and provide better support tailored to your needs.';
+        });
+      }
+    }
+  }
+  
+  String _buildPersonaMessage(Map<String, dynamic> persona) {
+    final profile = persona['personality_profile'];
+    final strengths = (profile['strengths'] as List).join(', ');
+    final commStyle = profile['communication_style'];
+    final stressor = profile['primary_stressor'];
+    
+    return 'Based on your responses, we\'ve created a personalized experience just for you. '
+           'You have a $commStyle communication style and we understand that $stressor '
+           'can sometimes feel challenging. Your natural strengths include $strengths, '
+           'which are wonderful qualities that will guide our journey together. '
+           'Think of me as your companion in this wellness journey. '
+           'I\'m here to listen, understand and walk alongside you, offering gentle guidance whenever you need it. '
+           'Together, we\'ll explore tools and insights tailored specifically to help you feel more balanced, '
+           'calm and empowered in your daily life.';
   }
 
   @override
   void dispose() {
     _scaleController.dispose();
     _fadeController.dispose();
+    _shimmerController.dispose();
     super.dispose();
   }
 
@@ -72,188 +147,180 @@ class _CongratulationsScreenState extends State<CongratulationsScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.lightBeige,
+      backgroundColor: AppColors.optimisticGray10,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(
-              horizontal: 30.0,
-              vertical: 40.0,
+              horizontal: 24.0,
+              vertical: 32.0,
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const SizedBox(height: 20),
 
-                // Animated emoji/icon with glow effect
+                // Animated success icon with modern design
                 ScaleTransition(
                   scale: _scaleAnimation,
                   child: Container(
-                    width: 160,
-                    height: 160,
+                    width: 140,
+                    height: 140,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: AppColors.sageGreen.withOpacity(0.1),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          AppColors.serenityBlue60,
+                          AppColors.serenityBlue70,
+                        ],
+                      ),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.forestGreen.withOpacity(0.2),
-                          blurRadius: 40,
-                          spreadRadius: 10,
+                          color: AppColors.serenityBlue60.withOpacity(0.4),
+                          blurRadius: 32,
+                          spreadRadius: 0,
+                          offset: const Offset(0, 8),
                         ),
                       ],
                     ),
-                    child: Center(
-                      child: Container(
-                        width: 140,
-                        height: 140,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.darkGreen.withOpacity(0.1),
-                              blurRadius: 20,
-                              offset: const Offset(0, 8),
-                            ),
-                          ],
-                        ),
-                        child: Center(
-                          child: Text(
-                            '🎉',
-                            style: const TextStyle(fontSize: 70),
-                          ),
-                        ),
+                    
+                      child: Icon(
+                        Icons.check_circle_rounded,
+                        size: 80,
+                        color: Colors.white,
                       ),
-                    ),
                   ),
                 ),
 
-                const SizedBox(height: 48),
+                const SizedBox(height: 40),
 
-                // Congratulations text with enhanced styling
+                // Title section with modern typography
                 FadeTransition(
                   opacity: _fadeAnimation,
                   child: Column(
                     children: [
                       Text(
-                        'Congratulations!',
+                        'You\'re all Set Up!',
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.poppins(
-                          fontSize: 36,
+                        style: GoogleFonts.inter(
+                          fontSize: 32,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.darkGreen,
+                          color: AppColors.serenityBlue80,
                           height: 1.2,
                           letterSpacing: -0.5,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Container(
-                        width: 60,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: AppColors.forestGreen,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Text(
-                        'You\'ve completed your onboarding',
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.poppins(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.forestGreen,
-                          height: 1.4,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 10.0),
-                        padding: const EdgeInsets.all(20.0),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.6),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: AppColors.sageGreen.withOpacity(0.3),
-                            width: 1,
-                          ),
-                        ),
-                        child: Text(
-                          'Your responses will help us personalize your experience and provide better support tailored to your needs.',
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.poppins(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.darkGreen.withOpacity(0.8),
-                            height: 1.6,
-                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
 
-                const SizedBox(height: 48),
+                const SizedBox(height: 40),
 
-                // Animated checkmarks with enhanced styling
+                // Achievement cards with modern icons
                 FadeTransition(
                   opacity: _fadeAnimation,
-                  child: Container(
-                    padding: const EdgeInsets.all(24.0),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.darkGreen.withOpacity(0.08),
-                          blurRadius: 20,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        _buildCheckItem('Profile setup complete'),
-                        const SizedBox(height: 16),
-                        Divider(
-                          color: AppColors.sageGreen.withOpacity(0.2),
-                          height: 1,
-                        ),
-                        const SizedBox(height: 16),
-                        _buildCheckItem('Preferences saved'),
-                        const SizedBox(height: 16),
-                        Divider(
-                          color: AppColors.sageGreen.withOpacity(0.2),
-                          height: 1,
-                        ),
-                        const SizedBox(height: 16),
-                        _buildCheckItem('Ready to explore'),
-                      ],
-                    ),
+                  child: Column(
+                    children: [
+                      _buildModernCheckItem(
+                        title: 'Profile setup complete',
+                        color: AppColors.gentleGreen60,
+                        gradientColors: [
+                          AppColors.gentleGreen60.withOpacity(0.15),
+                          AppColors.gentleGreen70.withOpacity(0.08),
+                        ],
+                        shimmerColors: [
+                          Colors.white.withOpacity(0.0),
+                          Colors.white.withOpacity(0.4),
+                          Colors.white.withOpacity(0.0),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      _buildModernCheckItem(
+                        title: 'Preferences saved',
+                        color: AppColors.serenityBlue60,
+                        gradientColors: [
+                          AppColors.serenityBlue60.withOpacity(0.15),
+                          AppColors.serenityBlue70.withOpacity(0.08),
+                        ],
+                        shimmerColors: [
+                          Colors.white.withOpacity(0.0),
+                          Colors.white.withOpacity(0.5),
+                          Colors.white.withOpacity(0.0),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      _buildModernCheckItem(
+                        title: 'Ready to explore',
+                        color: AppColors.mindfulPeach60,
+                        gradientColors: [
+                          AppColors.mindfulPeach60.withOpacity(0.15),
+                          AppColors.mindfulPeach70.withOpacity(0.08),
+                        ],
+                        shimmerColors: [
+                          Colors.white.withOpacity(0.0),
+                          Colors.white.withOpacity(0.35),
+                          Colors.white.withOpacity(0.0),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
 
-                const SizedBox(height: 48),
 
-                // Continue button with shadow
+                const SizedBox(height: 40),
+
+                // Modern continue button
                 FadeTransition(
                   opacity: _fadeAnimation,
                   child: Container(
+                    width: double.infinity,
+                    height: 56,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(30),
+                      gradient: LinearGradient(
+                        colors: [
+                          AppColors.serenityBlue60,
+                          AppColors.serenityBlue70,
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.forestGreen.withOpacity(0.3),
+                          color: AppColors.serenityBlue60.withOpacity(0.3),
                           blurRadius: 16,
                           offset: const Offset(0, 6),
                         ),
                       ],
                     ),
-                    child: PopButton(
-                      text: 'Continue to Home',
-                      onPressed: _navigateToHome,
-                      bgColor: AppColors.forestGreen,
-                      textColor: Colors.white,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: _navigateToHome,
+                        borderRadius: BorderRadius.circular(16),
+                        child: Center(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                'Continue to Home',
+                                style: GoogleFonts.inter(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                  letterSpacing: 0.2,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              const Icon(
+                                Iconsax.arrow_right_34,
+                                color: Colors.white,
+                                size: 22,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -267,7 +334,12 @@ class _CongratulationsScreenState extends State<CongratulationsScreen>
     );
   }
 
-  Widget _buildCheckItem(String text) {
+  Widget _buildModernCheckItem({
+    required String title,
+    required Color color,
+    required List<Color> gradientColors,
+    required List<Color> shimmerColors,
+  }) {
     return TweenAnimationBuilder<double>(
       duration: const Duration(milliseconds: 600),
       tween: Tween<double>(begin: 0.0, end: 1.0),
@@ -278,41 +350,93 @@ class _CongratulationsScreenState extends State<CongratulationsScreen>
           child: Opacity(opacity: value, child: child),
         );
       },
-      child: Row(
-        children: [
-          Container(
-            width: 28,
-            height: 28,
+      child: AnimatedBuilder(
+        animation: _shimmerController,
+        builder: (context, child) {
+          return Container(
+            height: 64,
             decoration: BoxDecoration(
-              color: AppColors.forestGreen,
-              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: gradientColors,
+              ),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: color.withOpacity(0.25),
+                width: 1.5,
+              ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.forestGreen.withOpacity(0.3),
-                  blurRadius: 8,
+                  color: color.withOpacity(0.12),
+                  blurRadius: 12,
                   offset: const Offset(0, 2),
                 ),
               ],
             ),
-            child: const Icon(
-              Icons.check_rounded,
-              color: Colors.white,
-              size: 18,
+            child: Stack(
+              children: [
+                // Shimmer effect overlay - Full container
+                Positioned.fill(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: AnimatedBuilder(
+                      animation: _shimmerController,
+                      builder: (context, child) {
+                        return Transform.translate(
+                          offset: Offset(
+                            400 * (_shimmerController.value * 2 - 1),
+                            0,
+                          ),
+                          child: Container(
+                            width: double.infinity,
+                            height: double.infinity,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.centerLeft,
+                                end: Alignment.centerRight,
+                                colors: shimmerColors,
+                                stops: const [0.0, 0.5, 1.0],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                // Content
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: GoogleFonts.urbanist(
+                            fontSize: 16.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                            letterSpacing: 0.3,
+                            height: 1.2,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Icon(
+                        Iconsax.tick_circle5,
+                        color: color,
+                        size: 26,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Text(
-              text,
-              style: GoogleFonts.poppins(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: AppColors.darkGreen,
-                letterSpacing: -0.2,
-              ),
-            ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }

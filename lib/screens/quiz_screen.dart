@@ -2,9 +2,31 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import '../utils/quiz_data.dart';
+import '../models/quiz_question.dart';
 import '../services/auth_service.dart';
-import 'congratulations_screen.dart';
+import '../services/persona_service.dart';
+import 'persona_loading_screen.dart';
 
+/// Quiz Screen - Flat UI Silicon Valley Design
+/// 
+/// Design Principles:
+/// ✓ Flat UI theme - no gradients, shadows, or glassmorphism on content
+/// ✓ Inverted circle layout (matches Forgot Password / OTP screens)
+/// ✓ Silhouette placeholder for SVG illustration (user replaceable)
+/// ✓ Clean typography - question text without container/card background
+/// ✓ Flat answer options with subtle scale animation (0.98 → 1.0)
+/// ✓ Minimal motion - soft fade + slide transitions only
+/// ✓ High whitespace discipline & vertical rhythm
+/// ✓ Modern, calm, distraction-free aesthetic
+/// 
+/// Layout Structure:
+/// - Blue gradient background (serenity blue)
+/// - Inverted curved white top section
+/// - Silhouette icon/SVG behind content
+/// - Progress indicator (flat style)
+/// - Question text (pure typography)
+/// - Answer options (outlined flat cards)
+/// - Back button (when not on first question)
 class QuizScreen extends StatefulWidget {
   const QuizScreen({super.key});
 
@@ -12,67 +34,93 @@ class QuizScreen extends StatefulWidget {
   State<QuizScreen> createState() => _QuizScreenState();
 }
 
-class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
+class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateMixin {
   int _currentQuestionIndex = 0;
   String? _selectedOption;
   final Map<int, String> _answers = {};
-  late AnimationController _slideController;
-  late Animation<Offset> _slideAnimation;
+  final PersonaService _personaService = PersonaService();
+  
+  // Minimal animation for question transitions
   late AnimationController _fadeController;
   late Animation<double> _fadeAnimation;
+  late Animation<Offset> _slideAnimation;
+  
   bool _isAnimating = false;
 
   @override
   void initState() {
     super.initState();
 
-    // Initialize controllers first
-    _slideController = AnimationController(
+    // Soft fade + slide animation for question transitions
+    _fadeController = AnimationController(
       duration: const Duration(milliseconds: 400),
       vsync: this,
     );
-
-    _fadeController = AnimationController(
-      duration: const Duration(milliseconds: 300),
-      vsync: this,
+    
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _fadeController, curve: Curves.easeOut),
+    );
+    
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.03),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(parent: _fadeController, curve: Curves.easeOut),
     );
 
-    // Then create animations
-    _slideAnimation =
-        Tween<Offset>(begin: const Offset(1.0, 0.0), end: Offset.zero).animate(
-          CurvedAnimation(parent: _slideController, curve: Curves.easeOutCubic),
-        );
-
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _fadeController, curve: Curves.easeIn));
-
-    // Start animations
-    _slideController.forward();
+    // Start initial animation
     _fadeController.forward();
   }
 
   @override
   void dispose() {
-    _slideController.dispose();
     _fadeController.dispose();
     super.dispose();
   }
 
-  void _selectOption(String option) {
+  void _selectOption(String option) async {
     if (_isAnimating) return;
 
     setState(() {
       _selectedOption = option;
     });
 
-    // Animate selection with a slight delay
-    Future.delayed(const Duration(milliseconds: 300), () {
-      if (mounted) {
-        _answers[quizQuestions[_currentQuestionIndex].id] = option;
-        _nextQuestion();
-      }
+    // Brief pause for visual feedback
+    await Future.delayed(const Duration(milliseconds: 300));
+
+    if (mounted) {
+      final questionId = quizQuestions[_currentQuestionIndex].id;
+      _answers[questionId] = option;
+      _nextQuestion();
+    }
+  }
+
+  void _nextQuestion() async {
+    if (_isAnimating) return;
+
+    setState(() {
+      _isAnimating = true;
+    });
+
+    // Fade out
+    await _fadeController.reverse();
+
+    if (_currentQuestionIndex < quizQuestions.length - 1) {
+      // Move to next question
+      setState(() {
+        _currentQuestionIndex++;
+        _selectedOption = _answers[quizQuestions[_currentQuestionIndex].id];
+      });
+
+      // Fade in
+      await _fadeController.forward();
+    } else {
+      // Quiz complete
+      await _saveQuizResults();
+    }
+
+    setState(() {
+      _isAnimating = false;
     });
   }
 
@@ -83,19 +131,13 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
       _isAnimating = true;
     });
 
-    // Fade out current question
     await _fadeController.reverse();
 
-    // Move to previous question
     setState(() {
       _currentQuestionIndex--;
-      // Load previously selected answer if exists
       _selectedOption = _answers[quizQuestions[_currentQuestionIndex].id];
     });
 
-    // Slide and fade in previous question
-    _slideController.reset();
-    await _slideController.forward();
     await _fadeController.forward();
 
     setState(() {
@@ -103,233 +145,307 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
     });
   }
 
-  void _nextQuestion() async {
-    if (_isAnimating) return;
-
-    setState(() {
-      _isAnimating = true;
-    });
-
-    // Fade out current question
-    await _fadeController.reverse();
-
-    if (_currentQuestionIndex < quizQuestions.length - 1) {
-      // Move to next question
-      setState(() {
-        _currentQuestionIndex++;
-        _selectedOption = null;
-      });
-
-      // Slide and fade in next question
-      _slideController.reset();
-      await _slideController.forward();
-      await _fadeController.forward();
-
-      setState(() {
-        _isAnimating = false;
-      });
-    } else {
-      // Quiz completed - save responses and navigate to congratulations
-      await _saveQuizResponses();
-      if (mounted) {
-        Navigator.of(context).pushReplacement(
-          PageRouteBuilder(
-            pageBuilder: (context, animation, secondaryAnimation) =>
-                const CongratulationsScreen(),
-            transitionsBuilder:
-                (context, animation, secondaryAnimation, child) {
-                  return FadeTransition(
-                    opacity: animation,
-                    child: ScaleTransition(
-                      scale: Tween<double>(begin: 0.8, end: 1.0).animate(
-                        CurvedAnimation(
-                          parent: animation,
-                          curve: Curves.easeOut,
-                        ),
-                      ),
-                      child: child,
-                    ),
-                  );
-                },
-            transitionDuration: const Duration(milliseconds: 600),
-          ),
-        );
-      }
+  Future<void> _saveQuizResults() async {
+    // Navigate to loading screen which will handle persona generation
+    if (mounted) {
+      print('\n🎉 QUIZ COMPLETED! Starting persona generation flow...');
+      print('📱 Navigating to loading screen with persona generation callback...');
+      
+      Navigator.of(context).pushReplacement(
+        PageRouteBuilder(
+          pageBuilder: (context, animation, secondaryAnimation) =>
+              PersonaLoadingScreen(
+                onGeneratePersona: _saveQuizResponses,
+              ),
+          transitionsBuilder:
+              (context, animation, secondaryAnimation, child) {
+                return FadeTransition(
+                  opacity: animation,
+                  child: child,
+                );
+              },
+          transitionDuration: const Duration(milliseconds: 400),
+        ),
+      );
+      
+      print('✅ Navigation to loading screen initiated');
     }
   }
 
   Future<void> _saveQuizResponses() async {
-    try {
-      await AuthService().saveQuizResponses(_answers);
-    } catch (e) {
-      print('Error saving quiz responses: $e');
+    print('\n╔════════════════════════════════════════════════════════════╗');
+    print('║          QUIZ COMPLETION - SAVING RESPONSES                ║');
+    print('╚════════════════════════════════════════════════════════════╝');
+    print('📝 Total Answers Collected: ${_answers.length}/${quizQuestions.length}');
+    print('📋 Answers Map: $_answers');
+    print('');
+    
+    // Verify all answers are present
+    if (_answers.length != quizQuestions.length) {
+      print('⚠️  WARNING: Not all questions answered!');
+      print('   Expected: ${quizQuestions.length}, Got: ${_answers.length}');
+    } else {
+      print('✅ All ${quizQuestions.length} questions answered!');
     }
+    
+    try {
+      // Step 1: Save to Firebase
+      print('\n💾 Step 1: Saving to Firebase Auth Service...');
+      print('   Starting Firebase save operation...');
+      
+      await AuthService().saveQuizResponses(_answers);
+      
+      print('✅ Quiz responses saved to Firebase successfully');
+      print('   Location: users/{userId}/quizResponses');
+      
+      // Step 2: Generate persona using LangChain server
+      print('\n🤖 Step 2: Generating AI Persona...');
+      print('   Preparing to send ${_answers.length} answers to backend');
+      print('   Answers being sent: $_answers');
+      print('   Starting API call...');
+
+      final persona = await _personaService.generatePersona(_answers);
+
+      if (persona != null) {
+        print('\n✅ PERSONA GENERATION COMPLETE!');
+        print('   ✓ Persona object received from backend');
+        print('   ✓ Communication Style: ${persona['personality_profile']['communication_style']}');
+        print('   ✓ Primary Stressor: ${persona['personality_profile']['primary_stressor']}');
+        print('   ✓ Current Mood: ${persona['live_user_state']['current_mood']}');
+
+        // Persona is automatically saved to Firebase by the server
+        print('\n💾 Persona automatically saved to Firestore by backend');
+        print('   Location: users/{userId}/persona');
+        print('   The chatbot will load this persona when you start chatting');
+      } else {
+        print('\n⚠️  Persona generation returned null!');
+        print('   Possible reasons:');
+        print('   - Backend server error');
+        print('   - Network connectivity issue');
+        print('   - Invalid response format');
+        print('   Chat will use default personality.');
+      }
+    } catch (e, stackTrace) {
+      print('\n❌ ERROR in quiz completion flow!');
+      print('   Error Type: ${e.runtimeType}');
+      print('   Error Message: $e');
+      print('   Stack Trace: $stackTrace');
+      print('   ⚠️  This error will not prevent navigation to congratulations');
+    }
+    
+    print('\n╚════════════════════════════════════════════════════════════╝');
+    print('📊 Quiz response processing complete');
+    print('🔄 Returning control to navigation flow...\n');
   }
 
   @override
   Widget build(BuildContext context) {
-
     final question = quizQuestions[_currentQuestionIndex];
     final progress = (_currentQuestionIndex + 1) / quizQuestions.length;
+    final screenHeight = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      backgroundColor: AppColors.lightBeige,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: _currentQuestionIndex > 0
-            ? IconButton(
-                icon: Icon(Icons.arrow_back, color: AppColors.darkGreen),
-                onPressed: _previousQuestion,
-              )
-            : null,
-        actions: [
-          // Debug: Sign out button (remove in production)
-          IconButton(
-            icon: Icon(
-              Icons.logout,
-              color: AppColors.darkGreen.withOpacity(0.5),
-            ),
-            tooltip: 'Sign Out',
-            onPressed: () async {
-              await AuthService().signOut();
-              if (context.mounted) {
-                Navigator.of(
-                  context,
-                ).pushNamedAndRemoveUntil('/', (route) => false);
-              }
-            },
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Progress bar
-            Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Question ${_currentQuestionIndex + 1} of ${quizQuestions.length}',
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          color: AppColors.darkGreen,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      Text(
-                        '${(progress * 100).toInt()}%',
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          color: AppColors.forestGreen,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: TweenAnimationBuilder<double>(
-                      duration: const Duration(milliseconds: 500),
-                      curve: Curves.easeInOut,
-                      tween: Tween<double>(begin: 0.0, end: progress),
-                      builder: (context, value, _) => LinearProgressIndicator(
-                        value: value,
-                        backgroundColor: AppColors.sageGreen.withOpacity(0.3),
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          AppColors.forestGreen,
-                        ),
-                        minHeight: 8,
-                      ),
-                    ),
-                  ),
-                ],
+      backgroundColor: AppColors.serenityBlue60,
+      body: Stack(
+        children: [
+          // Blue background - flat gradient
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    AppColors.serenityBlue60,
+                    AppColors.serenityBlue80,
+                  ],
+                ),
               ),
             ),
-
-            // Question and options
-            Expanded(
-              child: FadeTransition(
-                opacity: _fadeAnimation,
-                child: SlideTransition(
-                  position: _slideAnimation,
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24.0,
-                      vertical: 20.0,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Question text
-                        Container(
-                          padding: const EdgeInsets.all(24.0),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(20),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.darkGreen.withOpacity(0.08),
-                                blurRadius: 20,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Text(
-                            question.question,
-                            style: GoogleFonts.poppins(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.darkGreen,
-                              height: 1.4,
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(height: 32),
-
-                        // Options
-                        ...question.options.map((option) {
-                          final isSelected = _selectedOption == option.letter;
-
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 16.0),
-                            child: _OptionCard(
-                              letter: option.letter,
-                              text: option.text,
-                              isSelected: isSelected,
-                              onTap: () => _selectOption(option.letter),
-                            ),
-                          );
-                        }),
-
-                        const SizedBox(height: 20),
-                      ],
+          ),
+          
+          // SVG Silhouette - positioned behind white content (user will replace)
+          Positioned(
+            top: MediaQuery.of(context).padding.top,
+            left: 0,
+            right: 0,
+            height: screenHeight * 0.25,
+            child: Center(
+              child: Icon(
+                Icons.psychology_outlined,
+                size: 180,
+                color: Colors.white.withOpacity(0.15),
+              ),
+            ),
+          ),
+          
+          // White curved content section (inverted circle top)
+          Positioned(
+            top: screenHeight * 0.25,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: CustomPaint(
+              painter: InvertedCurvedTopPainter(),
+              child: Container(
+                padding: const EdgeInsets.only(top: 108),
+                child: _buildQuizContent(context, question, progress),
+              ),
+            ),
+          ),
+          
+          // Back button (flat style)
+          if (_currentQuestionIndex > 0)
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 10,
+              left: 16,
+              child: Material(
+                color: Colors.white.withOpacity(0.2),
+                shape: const CircleBorder(),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: _previousQuestion,
+                  child: const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: Icon(
+                      Icons.arrow_back,
+                      color: Colors.white,
+                      size: 24,
                     ),
                   ),
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuizContent(BuildContext context, QuizQuestion question, double progress) {
+    return FadeTransition(
+      opacity: _fadeAnimation,
+      child: SlideTransition(
+        position: _slideAnimation,
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Progress indicator - flat style
+              _buildProgressIndicator(progress),
+              
+              const SizedBox(height: 40),
+              
+              // Question text - clean typography, no container
+              _buildQuestionText(question.question),
+              
+              const SizedBox(height: 32),
+              
+              // Answer options - flat UI
+              ...question.options.map((option) {
+                final isSelected = _selectedOption == option.letter;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _FlatAnswerOption(
+                    letter: option.letter,
+                    text: option.text,
+                    isSelected: isSelected,
+                    onTap: () => _selectOption(option.letter),
+                  ),
+                );
+              }),
+              
+              const SizedBox(height: 100),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProgressIndicator(double progress) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Progress text
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Question ${_currentQuestionIndex + 1} of ${quizQuestions.length}',
+              style: GoogleFonts.urbanist(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.serenityBlue70,
+                letterSpacing: 0.3,
+              ),
+            ),
+            Text(
+              '${(progress * 100).toInt()}%',
+              style: GoogleFonts.urbanist(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppColors.serenityBlue80,
+              ),
+            ),
           ],
         ),
+        
+        const SizedBox(height: 12),
+        
+        // Flat progress bar
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: SizedBox(
+            height: 6,
+            child: Stack(
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.optimisticGray20,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                FractionallySizedBox(
+                  widthFactor: progress,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.serenityBlue70,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildQuestionText(String question) {
+    return Text(
+      question,
+      style: GoogleFonts.urbanist(
+        fontSize: 24,
+        fontWeight: FontWeight.w700,
+        color: AppColors.serenityBlue90,
+        height: 1.4,
+        letterSpacing: -0.5,
       ),
     );
   }
 }
 
-class _OptionCard extends StatefulWidget {
+/// Flat answer option with minimal interaction
+class _FlatAnswerOption extends StatefulWidget {
   final String letter;
   final String text;
   final bool isSelected;
   final VoidCallback onTap;
 
-  const _OptionCard({
+  const _FlatAnswerOption({
     required this.letter,
     required this.text,
     required this.isSelected,
@@ -337,10 +453,10 @@ class _OptionCard extends StatefulWidget {
   });
 
   @override
-  State<_OptionCard> createState() => _OptionCardState();
+  State<_FlatAnswerOption> createState() => _FlatAnswerOptionState();
 }
 
-class _OptionCardState extends State<_OptionCard> {
+class _FlatAnswerOptionState extends State<_FlatAnswerOption> {
   bool _isPressed = false;
 
   @override
@@ -353,85 +469,74 @@ class _OptionCardState extends State<_OptionCard> {
       },
       onTapCancel: () => setState(() => _isPressed = false),
       child: AnimatedScale(
-        scale: _isPressed ? 0.97 : 1.0,
+        scale: _isPressed ? 0.98 : 1.0,
         duration: const Duration(milliseconds: 100),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.all(20.0),
+        curve: Curves.easeOut,
+        child: Container(
+          padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: widget.isSelected ? AppColors.forestGreen : Colors.white,
+            color: widget.isSelected 
+                ? AppColors.serenityBlue60 
+                : Colors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: widget.isSelected
-                  ? AppColors.forestGreen
-                  : AppColors.sageGreen.withOpacity(0.3),
+                  ? AppColors.serenityBlue60
+                  : AppColors.optimisticGray30,
               width: 2,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: widget.isSelected
-                    ? AppColors.forestGreen.withOpacity(0.3)
-                    : AppColors.darkGreen.withOpacity(0.05),
-                blurRadius: widget.isSelected ? 12 : 8,
-                offset: const Offset(0, 4),
-              ),
-            ],
           ),
           child: Row(
             children: [
-              // Letter badge
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: 36,
-                height: 36,
+              // Letter badge - flat circle
+              Container(
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   color: widget.isSelected
                       ? Colors.white
-                      : AppColors.sageGreen.withOpacity(0.2),
+                      : AppColors.optimisticGray20,
                   shape: BoxShape.circle,
                 ),
                 child: Center(
                   child: Text(
                     widget.letter.toUpperCase(),
-                    style: GoogleFonts.poppins(
+                    style: GoogleFonts.urbanist(
                       fontSize: 16,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
                       color: widget.isSelected
-                          ? AppColors.forestGreen
-                          : AppColors.darkGreen,
+                          ? AppColors.serenityBlue70
+                          : AppColors.serenityBlue80,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(width: 16),
+              
+              const SizedBox(width: 14),
+              
               // Option text
               Expanded(
                 child: Text(
                   widget.text,
-                  style: GoogleFonts.poppins(
-                    fontSize: 15,
-                    fontWeight: widget.isSelected
-                        ? FontWeight.w600
-                        : FontWeight.w500,
+                  style: GoogleFonts.urbanist(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
                     color: widget.isSelected
                         ? Colors.white
-                        : AppColors.darkGreen,
+                        : AppColors.serenityBlue90,
                     height: 1.4,
                   ),
                 ),
               ),
-              // Checkmark
+              
+              // Check icon (only when selected)
               if (widget.isSelected)
-                AnimatedOpacity(
-                  duration: const Duration(milliseconds: 200),
-                  opacity: widget.isSelected ? 1.0 : 0.0,
-                  child: Container(
-                    margin: const EdgeInsets.only(left: 12),
-                    child: Icon(
-                      Icons.check_circle,
-                      color: Colors.white,
-                      size: 24,
-                    ),
+                Container(
+                  margin: const EdgeInsets.only(left: 8),
+                  child: const Icon(
+                    Icons.check_circle,
+                    color: Colors.white,
+                    size: 24,
                   ),
                 ),
             ],
@@ -440,4 +545,31 @@ class _OptionCardState extends State<_OptionCard> {
       ),
     );
   }
+}
+
+/// Inverted curved top painter (matches Forgot Password / OTP screen)
+class InvertedCurvedTopPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+
+    final path = Path()
+      ..moveTo(0, size.height * 0.08)
+      ..quadraticBezierTo(
+        size.width * 0.5,
+        -size.height * 0.05,
+        size.width,
+        size.height * 0.08,
+      )
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

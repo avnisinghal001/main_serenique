@@ -5,6 +5,8 @@ import '../screens/sign_in_screen.dart';
 import '../screens/main_navigation_screen.dart';
 import '../screens/email_verification_screen.dart';
 import '../screens/welcome_screen.dart';
+import '../widgets/rotating_loader.dart';
+import '../utils/app_colors.dart';
 
 class AuthWrapper extends StatelessWidget {
   const AuthWrapper({super.key});
@@ -18,8 +20,14 @@ class AuthWrapper extends StatelessWidget {
       builder: (context, snapshot) {
         // Show loading indicator while waiting for auth state
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+          return Scaffold(
+            backgroundColor: AppColors.serenityBlue80,
+            body: Center(
+              child: RotatingLoader(
+                color: Colors.white,
+                size: 100,
+              ),
+            ),
           );
         }
 
@@ -35,8 +43,14 @@ class AuthWrapper extends StatelessWidget {
             future: authService.hasCompletedQuiz(),
             builder: (context, quizSnapshot) {
               if (quizSnapshot.connectionState == ConnectionState.waiting) {
-                return const Scaffold(
-                  body: Center(child: CircularProgressIndicator()),
+                return Scaffold(
+                  backgroundColor: AppColors.serenityBlue80,
+                  body: Center(
+                    child: RotatingLoader(
+                      color: Colors.white,
+                      size: 100,
+                    ),
+                  ),
                 );
               }
 

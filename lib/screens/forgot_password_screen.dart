@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../services/auth_service.dart';
+import 'package:iconsax/iconsax.dart';
 import '../utils/app_colors.dart';
+import '../services/auth_service.dart';
 import 'sign_in_screen.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -12,12 +14,12 @@ class ForgotPasswordScreen extends StatefulWidget {
 }
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
-  final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final AuthService _authService = AuthService();
-
+  
   bool _isLoading = false;
   bool _emailSent = false;
+  String? _errorMessage;
 
   @override
   void dispose() {
@@ -25,11 +27,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     super.dispose();
   }
 
-  Future<void> _resetPassword() async {
-    if (!_formKey.currentState!.validate()) return;
+  Future<void> _sendResetEmail() async {
+    if (_emailController.text.trim().isEmpty) {
+      setState(() {
+        _errorMessage = 'Please enter your email';
+      });
+      return;
+    }
 
     setState(() {
       _isLoading = true;
+      _errorMessage = null;
     });
 
     try {
@@ -42,27 +50,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       }
     } catch (e) {
       if (mounted) {
-        String errorMessage = e.toString();
-        Color backgroundColor = Colors.red;
-
-        // Customize messages for better UX
-        if (errorMessage.contains('user-not-found')) {
-          errorMessage = 'No account found with this email address.';
-        } else if (errorMessage.contains('invalid-email')) {
-          errorMessage = 'Please enter a valid email address.';
-        } else if (errorMessage.contains('too-many-requests')) {
-          errorMessage =
-              'Too many attempts. Please wait a few minutes and try again.';
-          backgroundColor = Colors.orange;
-        }
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(errorMessage),
-            backgroundColor: backgroundColor,
-            duration: const Duration(seconds: 5),
-          ),
-        );
+        setState(() {
+          _errorMessage = 'Failed to send reset email. Please try again.';
+        });
       }
     } finally {
       if (mounted) {
@@ -75,267 +65,431 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.of(context).size.height;
+    
     return Scaffold(
-      backgroundColor: AppColors.lightBeige,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.darkGreen),
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 20),
-
-              // Title
-              Text(
-                'Forgot Password?',
-                style: GoogleFonts.poppins(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.darkGreen,
+      backgroundColor: AppColors.serenityBlue60,
+      body: Stack(
+        children: [
+          // Blue background gradient - full screen
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    AppColors.serenityBlue60,
+                    AppColors.serenityBlue80,
+                  ],
                 ),
               ),
-              const SizedBox(height: 8),
+            ),
+          ),
+          
+          // OTP SVG - positioned behind white content
+          Positioned(
+            top: MediaQuery.of(context).padding.top ,
+            left: 0,
+            right: 0,
+            height: screenHeight * 0.5,
+            child: SvgPicture.asset(
+              'assets/OTP.svg',
+              width: MediaQuery.of(context).size.width,
+              fit: BoxFit.fitWidth,
+            ),
+          ),
+          
+          // White curved content section on top (index 1)
+          Positioned(
+            top: screenHeight * 0.45,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: CustomPaint(
+              painter: InvertedCurvedTopPainter(),
+              child: Container(
+                padding: EdgeInsets.only(top: 40),
+                child: _buildContent(context),
+              ),
+            ),
+          ),
+          
+          
+          
+          // Back Button on top
+          // Positioned(
+          //   top: MediaQuery.of(context).padding.top + 10,
+          //   left: 16,
+          //   child: Container(
+          //     decoration: BoxDecoration(
+          //       color: Colors.white.withOpacity(0.2),
+          //       shape: BoxShape.circle,
+          //     ),
+          //     child: IconButton(
+          //       icon: Icon(Iconsax.arrow_left_2, color: Colors.white),
+          //       onPressed: () {
+          //         if (Navigator.of(context).canPop()) {
+          //           Navigator.of(context).pop();
+          //         }
+          //       },
+          //     ),
+          //   ),
+          // ),
+        ],
+      ),
+    );
+  }
 
-              if (_emailSent) ...[
-                // Success Message
-                const SizedBox(height: 20),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.green.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.green.withOpacity(0.3)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.check_circle,
-                            color: Colors.green,
-                            size: 24,
-                          ),
-                          const SizedBox(width: 8),
-                          const Text(
-                            'Email Sent!',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.green,
-                            ),
-                          ),
-                        ],
+  Widget _buildContent(BuildContext context) {
+    if (_emailSent) {
+      return _buildSuccessScreen(context);
+    }
+    return _buildEmailInputScreen(context);
+  }
+
+  Widget _buildEmailInputScreen(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 24),
+          
+          Text(
+            'Enter your email address and we\'ll send you a link to reset your password.',
+            style: GoogleFonts.urbanist(
+              fontSize: 16,
+              color: AppColors.optimisticGray70,
+              height: 1.5,
+            ),
+            
+          ),
+          
+          const SizedBox(height: 32),
+          
+          // Email Input
+          TextField(
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
+            style: GoogleFonts.urbanist(fontSize: 16),
+            decoration: InputDecoration(
+              hintText: 'Email',
+              hintStyle: GoogleFonts.urbanist(
+                color: AppColors.optimisticGray40,
+              ),
+              prefixIcon: Icon(
+                Iconsax.sms,
+                color: AppColors.optimisticGray60,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide.none,
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide(color: AppColors.serenityBlue60, width: 2),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide(color: AppColors.errorColor, width: 2),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide(color: AppColors.errorColor, width: 2),
+              ),
+              filled: true,
+              fillColor: AppColors.surfaceColor,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            ),
+          ),
+
+          if (_errorMessage != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              _errorMessage!,
+              style: GoogleFonts.urbanist(
+                color: AppColors.empathyOrange60,
+                fontSize: 14,
+              ),
+            ),
+          ],
+
+          const SizedBox(height: 32),
+
+          // Send Reset Link Button
+          Container(
+            width: double.infinity,
+            height: 56,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  AppColors.serenityBlue60,
+                  AppColors.serenityBlue80,
+                ],
+              ),
+              borderRadius: BorderRadius.circular(28),
+            ),
+            child: ElevatedButton(
+              onPressed: _isLoading ? null : _sendResetEmail,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                shadowColor: Colors.transparent,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(28),
+                ),
+              ),
+              child: _isLoading
+                  ? const SizedBox(
+                      height: 24,
+                      width: 24,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                       ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'We\'ve sent a password reset link to:',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: Colors.black87,
-                        ),
+                    )
+                  : Text(
+                      'Send Reset Link',
+                      style: GoogleFonts.urbanist(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _emailController.text,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      const Text(
-                        '📧 Check your inbox for the reset link',
-                        style: TextStyle(fontSize: 13, color: Colors.black87),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        '⚠️ Don\'t forget to check your spam/junk folder',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.orange,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        '⏰ The link will expire in 1 hour',
-                        style: TextStyle(fontSize: 13, color: Colors.black54),
-                      ),
-                    ],
+                    ),
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
+          // Back to Sign In
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                "Remember your password? ",
+                style: GoogleFonts.urbanist(
+                  fontSize: 14,
+                  color: AppColors.optimisticGray60,
+                ),
+              ),
+              GestureDetector(
+                onTap: () => Navigator.of(context).pop(),
+                child: Text(
+                  'Sign In',
+                  style: GoogleFonts.urbanist(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.empathyOrange60,
                   ),
                 ),
-                const SizedBox(height: 32),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 
-                // Resend Email Button
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: () {
-                      setState(() {
-                        _emailSent = false;
-                      });
-                    },
-                    style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: AppColors.forestGreen),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+  Widget _buildSuccessScreen(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        children: [
+          const SizedBox(height: 40),
+          
+          // Success Icon
+          Container(
+            width: 120,
+            height: 120,
+            decoration: BoxDecoration(
+              color: AppColors.gentleGreen20,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Iconsax.tick_circle,
+              size: 60,
+              color: AppColors.gentleGreen70,
+            ),
+          ),
+          
+          const SizedBox(height: 32),
+          
+          Text(
+            'Check Your Email',
+            style: GoogleFonts.urbanist(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: AppColors.optimisticGray90,
+            ),
+          ),
+          
+          const SizedBox(height: 16),
+          
+          Text(
+            'We\'ve sent a password reset link to',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.urbanist(
+              fontSize: 16,
+              color: AppColors.optimisticGray70,
+            ),
+          ),
+          
+          const SizedBox(height: 8),
+          
+          Text(
+            _emailController.text,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.urbanist(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: AppColors.serenityBlue70,
+            ),
+          ),
+          
+          const SizedBox(height: 32),
+          
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.optimisticGray10,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Iconsax.information,
+                      color: AppColors.serenityBlue60,
+                      size: 20,
                     ),
-                    child: Text(
-                      'Resend Reset Link',
-                      style: GoogleFonts.poppins(
-                        fontSize: 16,
-                        color: AppColors.forestGreen,
-                        fontWeight: FontWeight.w600,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Check your spam folder if you don\'t see the email',
+                        style: GoogleFonts.urbanist(
+                          fontSize: 14,
+                          color: AppColors.optimisticGray70,
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
                 const SizedBox(height: 12),
-
-                // Back to Sign In Button
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(context).pushReplacement(
-                        MaterialPageRoute(
-                          builder: (context) => const SignInScreen(),
-                        ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.forestGreen,
-                      foregroundColor: AppColors.lightBeige,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                    ),
-                    child: Text(
-                      'Back to Sign In',
-                      style: GoogleFonts.poppins(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ] else ...[
-                // Instructions
-                const Text(
-                  'Enter your email address and we\'ll send you a link to reset your password.',
-                  style: TextStyle(fontSize: 16, color: Colors.grey),
-                ),
-                const SizedBox(height: 32),
-
-                // Reset Password Form
-                Form(
-                  key: _formKey,
-                  child: Column(
-                    children: [
-                      // Email Field
-                      TextFormField(
-                        controller: _emailController,
-                        keyboardType: TextInputType.emailAddress,
-                        decoration: InputDecoration(
-                          labelText: 'Email',
-                          hintText: 'Enter your email',
-                          prefixIcon: const Icon(Icons.email_outlined),
-                          filled: true,
-                          fillColor: Colors.white,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: AppColors.forestGreen),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(
-                          color: AppColors.darkGreen,
-                          width: 2.5,
-                        ),
-                      ),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter your email';
-                          }
-                          if (!RegExp(
-                            r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
-                          ).hasMatch(value)) {
-                            return 'Please enter a valid email';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 24),
-
-                      // Reset Password Button
-                      _isLoading
-                          ? const CircularProgressIndicator(color: AppColors.forestGreen)
-                          : SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton(
-                                onPressed: _resetPassword,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.forestGreen,
-                                  foregroundColor: AppColors.lightBeige,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(30),
-                                  ),
-                                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                                ),
-                                child: Text(
-                                  'Send Reset Link',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 24),
-
-                // Back to Sign In Link
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      "Remember your password? ",
-                      style: GoogleFonts.poppins(color: AppColors.darkGreen),
+                    Icon(
+                      Iconsax.clock,
+                      color: AppColors.empathyOrange60,
+                      size: 20,
                     ),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.of(context).pop();
-                      },
+                    const SizedBox(width: 12),
+                    Expanded(
                       child: Text(
-                        'Sign In',
-                        style: GoogleFonts.poppins(
-                          color: AppColors.forestGreen,
-                          fontWeight: FontWeight.w500,
-                          decoration: TextDecoration.underline,
+                        'The reset link will expire in 1 hour',
+                        style: GoogleFonts.urbanist(
+                          fontSize: 14,
+                          color: AppColors.optimisticGray70,
                         ),
                       ),
                     ),
                   ],
                 ),
               ],
-            ],
+            ),
           ),
-        ),
+          
+          const SizedBox(height: 32),
+
+          // Resend Button
+          TextButton(
+            onPressed: () {
+              setState(() {
+                _emailSent = false;
+                _errorMessage = null;
+              });
+            },
+            child: Text(
+              'Didn\'t receive the email? Resend',
+              style: GoogleFonts.urbanist(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.serenityBlue70,
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // Back to Sign In Button
+          Container(
+            width: double.infinity,
+            height: 56,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  AppColors.serenityBlue60,
+                  AppColors.serenityBlue80,
+                ],
+              ),
+              borderRadius: BorderRadius.circular(28),
+            ),
+            child: ElevatedButton(
+              onPressed: () {
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(builder: (context) => SignInScreen()),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                shadowColor: Colors.transparent,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(28),
+                ),
+              ),
+              child: Text(
+                'Back to Sign In',
+                style: GoogleFonts.urbanist(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+// Inverted white curved top painter
+class InvertedCurvedTopPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+
+    final path = Path()
+      ..moveTo(0, size.height * 0.08)  // Start point on left side
+      ..quadraticBezierTo(
+        size.width * 0.5,           // Control point X (center)
+        -size.height * 0.05,        // Control point Y (curved upward/inverted)
+        size.width,                 // End point X (right side)
+        size.height * 0.08,         // End point Y (same as start)
+      )
+      ..lineTo(size.width, size.height)  // Draw down to bottom right
+      ..lineTo(0, size.height)           // Draw to bottom left
+      ..close();                          // Close the path
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

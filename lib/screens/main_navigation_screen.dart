@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:lottie/lottie.dart';
 import '../utils/app_colors.dart';
 import 'dashboard_screen.dart';
 import 'toolkit_screen.dart';
@@ -97,7 +98,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
       child: Container(
         height: 75,
         decoration: BoxDecoration(
-          color: AppColors.serenityBlue10,
+          color: AppColors.serenityBlue20,
           borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(24),
             topRight: Radius.circular(24),
@@ -141,8 +142,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
 
   /// Center Floating Action Button - Toolkit
   Widget _buildCenterFAB() {
-    final isActive = _currentIndex == 1;
-    
     return AnimatedBuilder(
       animation: _fabAnimationController,
       builder: (context, child) {
@@ -152,38 +151,31 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
           offset: const Offset(0, -12),
           child: Transform.scale(
             scale: scale,
-            child: Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: isActive 
-                    ? AppColors.serenityBlue70 
-                    : AppColors.serenityBlue60,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: (isActive 
-                        ? AppColors.serenityBlue70 
-                        : AppColors.serenityBlue60).withOpacity(0.25),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: _onFABTapped,
-                  customBorder: const CircleBorder(),
-                  splashColor: AppColors.optimisticGray10.withOpacity(0.2),
-                  highlightColor: AppColors.optimisticGray10.withOpacity(0.1),
-                  child: Center(
-                    child: Icon(
-                      Iconsax.health,
-                      color: AppColors.optimisticGray10,
-                      size: 28,
-                    ),
-                  ),
+            child: GestureDetector(
+              onTap: _onFABTapped,
+              child: Container(
+                width: 96,
+                height: 96,
+                child: Lottie.asset(
+                  'assets/Yog.json',
+                  width: 96,
+                  height: 96,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      width: 64,
+                      height: 64,
+                      decoration: BoxDecoration(
+                        color: AppColors.serenityBlue60,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Iconsax.health,
+                        color: Colors.white,
+                        size: 28,
+                      ),
+                    );
+                  },
                 ),
               ),
             ),

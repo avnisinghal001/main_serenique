@@ -14,16 +14,17 @@ class LoginScreen extends StatefulWidget {
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStateMixin {
+class _LoginScreenState extends State<LoginScreen>
+    with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _authService = AuthService();
-  
+
   bool _isPasswordVisible = false;
   bool _isLoading = false;
   String? _errorMessage;
-  
+
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
@@ -35,16 +36,19 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     );
-    
+
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
     );
-    
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.3),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic));
-    
+
+    _slideAnimation =
+        Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _animationController,
+            curve: Curves.easeOutCubic,
+          ),
+        );
+
     _animationController.forward();
   }
 
@@ -58,7 +62,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
 
   Future<void> _handleSignIn() async {
     if (!_formKey.currentState!.validate()) return;
-    
+
     setState(() {
       _isLoading = true;
       _errorMessage = null;
@@ -69,7 +73,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
         _emailController.text.trim(),
         _passwordController.text,
       );
-      
+
       if (user != null && mounted) {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (_) => const DashboardScreen()),
@@ -89,7 +93,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     final keyboardVisible = MediaQuery.of(context).viewInsets.bottom > 0;
-    
+
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: SafeArea(
@@ -106,9 +110,9 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                       children: [
                         // Top curved header with logo
                         _buildHeader(keyboardVisible),
-                        
+
                         const SizedBox(height: 32),
-                        
+
                         // Main content
                         Expanded(
                           child: FadeTransition(
@@ -120,15 +124,15 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                 children: [
                                   // Title
                                   _buildTitle(),
-                                  
+
                                   const SizedBox(height: 32),
-                                  
+
                                   // Error message
                                   if (_errorMessage != null) ...[
                                     _buildErrorBanner(),
                                     const SizedBox(height: 16),
                                   ],
-                                  
+
                                   // Form
                                   Form(
                                     key: _formKey,
@@ -140,27 +144,27 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                       ],
                                     ),
                                   ),
-                                  
+
                                   const SizedBox(height: 24),
-                                  
+
                                   // Sign In Button
                                   _buildSignInButton(),
-                                  
+
                                   const SizedBox(height: 24),
-                                  
+
                                   // Social login divider
                                   _buildDivider(),
-                                  
+
                                   const SizedBox(height: 24),
-                                  
+
                                   // Social buttons
                                   _buildSocialButtons(),
-                                  
+
                                   const Spacer(),
-                                  
+
                                   // Footer links
                                   _buildFooter(),
-                                  
+
                                   const SizedBox(height: 24),
                                 ],
                               ),
@@ -182,24 +186,23 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   Widget _buildHeader(bool keyboardVisible) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
       height: keyboardVisible ? 120 : 200,
       child: Stack(
         children: [
           // Curved background
-          Positioned.fill(
-            child: CustomPaint(
-              painter: CurvedHeaderPainter(),
-            ),
-          ),
-          // Logo/SVG
+          Positioned.fill(child: CustomPaint(painter: CurvedHeaderPainter())),
+
+          // Logo / SVG
           Center(
             child: AnimatedScale(
-              scale: keyboardVisible ? 0.6 : 1.0,
+              scale: keyboardVisible ? 0.9 : 1.0,
               duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOutCubic,
               child: SvgPicture.asset(
                 'assets/Login.svg',
-                height: keyboardVisible ? 60 : 100,
-                width: keyboardVisible ? 60 : 100,
+                height: keyboardVisible ? 80 : 110,
+                width: keyboardVisible ? 80 : 110,
                 colorFilter: const ColorFilter.mode(
                   Colors.white,
                   BlendMode.srcIn,
@@ -313,7 +316,11 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                 ),
               ),
               suffixIcon: _emailController.text.isNotEmpty
-                  ? Icon(Icons.check_circle, color: AppColors.successColor, size: 20)
+                  ? Icon(
+                      Icons.check_circle,
+                      color: AppColors.successColor,
+                      size: 20,
+                    )
                   : null,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -325,7 +332,10 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: AppColors.serenityBlue60, width: 2),
+                borderSide: BorderSide(
+                  color: AppColors.serenityBlue60,
+                  width: 2,
+                ),
               ),
               errorBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -337,13 +347,18 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
               ),
               filled: true,
               fillColor: AppColors.surfaceColor,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 16,
+              ),
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
                 return 'Please enter your email';
               }
-              if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
+              if (!RegExp(
+                r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+              ).hasMatch(value)) {
                 return 'Please enter a valid email';
               }
               return null;
@@ -405,11 +420,14 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
               ),
               suffixIcon: IconButton(
                 icon: Icon(
-                  _isPasswordVisible ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                  _isPasswordVisible
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
                   color: AppColors.textSecondary,
                   size: 22,
                 ),
-                onPressed: () => setState(() => _isPasswordVisible = !_isPasswordVisible),
+                onPressed: () =>
+                    setState(() => _isPasswordVisible = !_isPasswordVisible),
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -421,7 +439,10 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: AppColors.serenityBlue60, width: 2),
+                borderSide: BorderSide(
+                  color: AppColors.serenityBlue60,
+                  width: 2,
+                ),
               ),
               errorBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -433,7 +454,10 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
               ),
               filled: true,
               fillColor: AppColors.surfaceColor,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 16,
+              ),
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
@@ -555,7 +579,11 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     );
   }
 
-  Widget _buildSocialButton({required IconData icon, required Color color, required String label}) {
+  Widget _buildSocialButton({
+    required IconData icon,
+    required Color color,
+    required String label,
+  }) {
     return Container(
       width: 64,
       height: 64,
@@ -579,14 +607,14 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
               SnackBar(
                 content: Text('$label login coming soon!'),
                 behavior: SnackBarBehavior.floating,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             );
           },
           borderRadius: BorderRadius.circular(16),
-          child: Center(
-            child: Icon(icon, color: color, size: 28),
-          ),
+          child: Center(child: Icon(icon, color: color, size: 28)),
         ),
       ),
     );
@@ -656,10 +684,7 @@ class CurvedHeaderPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..shader = LinearGradient(
-        colors: [
-          AppColors.serenityBlue60,
-          AppColors.serenityBlue80,
-        ],
+        colors: [AppColors.serenityBlue60, AppColors.serenityBlue80],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))

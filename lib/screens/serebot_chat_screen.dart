@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../utils/app_colors.dart';
 import '../services/persona_service.dart';
 import 'breathing_exercises_screen.dart';
@@ -13,7 +14,7 @@ import 'grounding_techniques_screen.dart';
 import 'mindfulness_meditation_screen.dart';
 
 /// Serebot Chat Screen - AI Mental Wellness Chatbot
-/// 
+///
 /// Features:
 /// - Personalized AI conversations
 /// - Chat history
@@ -37,46 +38,46 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
   bool _isSidebarOpen = false;
   String? _currentChatId;
   List<SavedChat> _savedChats = [];
-  
+
   // Pagination state
   bool _isLoadingMore = false;
   bool _hasMoreMessages = true;
   int _currentOffset = 0;
   final int _messagesPerPage = 20;
-  
+
   // Track if viewing a saved chat (for pagination with date filter)
   String? _viewingSavedChatDate;
-  
+
   // Track saved chat state
   bool _isChatSaved = false;
   int _savedMessageCount = 0;
-  
+
   // Track if message has valid content (not just spaces/special chars)
   bool _hasValidInput = false;
-  
+
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
 
   @override
   void initState() {
     super.initState();
-    
+
     // Pulse animation for Serebot avatar
     _pulseController = AnimationController(
       duration: const Duration(milliseconds: 2000),
       vsync: this,
     )..repeat(reverse: true);
-    
+
     _pulseAnimation = Tween<double>(begin: 1.0, end: 1.1).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
-    
+
     // Add scroll listener for pagination
     _scrollController.addListener(_onScroll);
-    
+
     // Add listener to validate message input
     _messageController.addListener(_validateInput);
-    
+
     // Load initial chat history from API
     _loadChatHistoryFromAPI();
     _loadSavedChats();
@@ -103,10 +104,10 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
         _messages.clear();
         _viewingSavedChatDate = null; // Clear saved chat date
       });
-      
+
       // Load current chat history
       await _loadChatHistoryFromAPI(isInitialLoad: true);
-      
+
       // Scroll to bottom to show latest messages
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _scrollToBottom();
@@ -125,15 +126,27 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
       final today = DateTime(now.year, now.month, now.day);
       final yesterday = today.subtract(const Duration(days: 1));
       final chatDate = DateTime(date.year, date.month, date.day);
-      
+
       if (chatDate == today) {
         return 'Today';
       } else if (chatDate == yesterday) {
         return 'Yesterday';
       } else {
         // Format as "Nov 7, 2025"
-        final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
-                        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        final months = [
+          'Jan',
+          'Feb',
+          'Mar',
+          'Apr',
+          'May',
+          'Jun',
+          'Jul',
+          'Aug',
+          'Sep',
+          'Oct',
+          'Nov',
+          'Dec',
+        ];
         return '${months[date.month - 1]} ${date.day}, ${date.year}';
       }
     } catch (e) {
@@ -165,9 +178,13 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
   IconData _getToolIcon(String toolKey) {
     if (toolKey.contains('breathing')) {
       return Icons.air_rounded;
-    } else if (toolKey.contains('body') || toolKey == 'wave_breathing' || toolKey == 'self_hug') {
+    } else if (toolKey.contains('body') ||
+        toolKey == 'wave_breathing' ||
+        toolKey == 'self_hug') {
       return Icons.self_improvement_rounded;
-    } else if (toolKey.contains('grounding') || toolKey == 'five_four_three_two_one' || toolKey == 'texture_focus') {
+    } else if (toolKey.contains('grounding') ||
+        toolKey == 'five_four_three_two_one' ||
+        toolKey == 'texture_focus') {
       return Icons.spa_rounded;
     } else if (toolKey.contains('meditation') || toolKey.contains('mindful')) {
       return Icons.emoji_nature_rounded;
@@ -178,7 +195,7 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
   // Navigate to tool screen
   void _navigateToTool(String toolKey) {
     Widget? targetScreen;
-    
+
     // Breathing exercises (index mapping)
     if (toolKey == 'diaphragmatic_breathing') {
       targetScreen = const BreathingExercisesScreen(initialExerciseIndex: 0);
@@ -223,25 +240,26 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
   }
 
   // Get filtered recommended tools (score >= 95)
-  List<MapEntry<String, dynamic>> _getHighPriorityTools(Map<String, dynamic>? tools) {
+  List<MapEntry<String, dynamic>> _getHighPriorityTools(
+    Map<String, dynamic>? tools,
+  ) {
     if (tools == null) return [];
-    
-    return tools.entries
-        .where((entry) {
-          final score = entry.value;
-          if (score is num) {
-            return score >= 95;
-          }
-          return false;
-        })
-        .toList()
-      ..sort((a, b) => (b.value as num).compareTo(a.value as num)); // Sort by score descending
+
+    return tools.entries.where((entry) {
+      final score = entry.value;
+      if (score is num) {
+        return score >= 95;
+      }
+      return false;
+    }).toList()..sort(
+      (a, b) => (b.value as num).compareTo(a.value as num),
+    ); // Sort by score descending
   }
 
   void _onScroll() {
     // Check if user scrolled to top (or near top)
-    if (_scrollController.position.pixels <= 100 && 
-        !_isLoadingMore && 
+    if (_scrollController.position.pixels <= 100 &&
+        !_isLoadingMore &&
         _hasMoreMessages) {
       _loadMoreMessages();
     }
@@ -257,12 +275,15 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
           _isLoadingMore = true;
           _currentOffset = 0;
           _hasMoreMessages = true;
-          _viewingSavedChatDate = null; // Clear saved chat date - viewing live chat
+          _viewingSavedChatDate =
+              null; // Clear saved chat date - viewing live chat
         });
       }
 
       // Get today's date in IST (India Standard Time = UTC+5:30)
-      final today = DateTime.now().toUtc().add(const Duration(hours: 5, minutes: 30));
+      final today = DateTime.now().toUtc().add(
+        const Duration(hours: 5, minutes: 30),
+      );
       final todayDateString = DateFormat('yyyy-MM-dd').format(today);
 
       // Call API endpoint to get chat history by date (today's date)
@@ -274,15 +295,18 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
 
       if (response['success'] == true) {
         final messages = response['messages'] as List;
-        
+
         List<ChatMessage> loadedMessages = [];
         for (var msgData in messages) {
-          loadedMessages.add(ChatMessage(
-            text: msgData['content'] ?? '',
-            isUser: msgData['role'] == 'user',
-            timestamp: DateTime.parse(msgData['timestamp']),
-            recommendedTools: msgData['recommended_tools'] as Map<String, dynamic>?,
-          ));
+          loadedMessages.add(
+            ChatMessage(
+              text: msgData['content'] ?? '',
+              isUser: msgData['role'] == 'user',
+              timestamp: DateTime.parse(msgData['timestamp']),
+              recommendedTools:
+                  msgData['recommended_tools'] as Map<String, dynamic>?,
+            ),
+          );
         }
 
         // API returns newest first, reverse to show oldest at top, newest at bottom
@@ -294,14 +318,17 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
           _currentOffset = messages.length;
           _hasMoreMessages = messages.length >= _messagesPerPage;
           _isLoadingMore = false;
-          
+
           // Add welcome message if no history
           if (_messages.isEmpty) {
-            _messages.add(ChatMessage(
-              text: "Hi! I'm Serebot, your mental wellness companion. I'm here to listen, support, and help you through whatever you're feeling. How are you doing today?",
-              isUser: false,
-              timestamp: DateTime.now(),
-            ));
+            _messages.add(
+              ChatMessage(
+                text:
+                    "Hi! I'm Serebot, your mental wellness companion. I'm here to listen, support, and help you through whatever you're feeling. How are you doing today?",
+                isUser: false,
+                timestamp: DateTime.now(),
+              ),
+            );
           }
         });
 
@@ -317,11 +344,14 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
       setState(() {
         _isLoadingMore = false;
         if (_messages.isEmpty) {
-          _messages.add(ChatMessage(
-            text: "Hi! I'm Serebot, your mental wellness companion. I'm here to listen, support, and help you through whatever you're feeling. How are you doing today?",
-            isUser: false,
-            timestamp: DateTime.now(),
-          ));
+          _messages.add(
+            ChatMessage(
+              text:
+                  "Hi! I'm Serebot, your mental wellness companion. I'm here to listen, support, and help you through whatever you're feeling. How are you doing today?",
+              isUser: false,
+              timestamp: DateTime.now(),
+            ),
+          );
         }
       });
     }
@@ -359,7 +389,9 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
     final totalLimit = _currentOffset + _messagesPerPage;
 
     // Get today's date in IST (India Standard Time = UTC+5:30)
-    final today = DateTime.now().toUtc().add(const Duration(hours: 5, minutes: 30));
+    final today = DateTime.now().toUtc().add(
+      const Duration(hours: 5, minutes: 30),
+    );
     final todayDateString = DateFormat('yyyy-MM-dd').format(today);
 
     // Call API endpoint to get more messages for today's date
@@ -371,15 +403,18 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
 
     if (response['success'] == true) {
       final messages = response['messages'] as List;
-      
+
       List<ChatMessage> allMessages = [];
       for (var msgData in messages) {
-        allMessages.add(ChatMessage(
-          text: msgData['content'] ?? '',
-          isUser: msgData['role'] == 'user',
-          timestamp: DateTime.parse(msgData['timestamp']),
-          recommendedTools: msgData['recommended_tools'] as Map<String, dynamic>?,
-        ));
+        allMessages.add(
+          ChatMessage(
+            text: msgData['content'] ?? '',
+            isUser: msgData['role'] == 'user',
+            timestamp: DateTime.parse(msgData['timestamp']),
+            recommendedTools:
+                msgData['recommended_tools'] as Map<String, dynamic>?,
+          ),
+        );
       }
 
       // API returns newest first, reverse to show oldest at top, newest at bottom
@@ -405,10 +440,13 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
     }
   }
 
-  Future<void> _loadMoreSavedChatMessages(String userId, String dateString) async {
+  Future<void> _loadMoreSavedChatMessages(
+    String userId,
+    String dateString,
+  ) async {
     // Get total messages needed (current + next page)
     final totalLimit = _currentOffset + _messagesPerPage;
-    
+
     // Call API endpoint to get more messages for this date
     final response = await _personaService.getChatHistoryByDate(
       userId: userId,
@@ -418,15 +456,18 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
 
     if (response['success'] == true) {
       final messages = response['messages'] as List;
-      
+
       List<ChatMessage> allMessages = [];
       for (var msgData in messages) {
-        allMessages.add(ChatMessage(
-          text: msgData['content'] ?? '',
-          isUser: msgData['role'] == 'user',
-          timestamp: DateTime.parse(msgData['timestamp']),
-          recommendedTools: msgData['recommended_tools'] as Map<String, dynamic>?,
-        ));
+        allMessages.add(
+          ChatMessage(
+            text: msgData['content'] ?? '',
+            isUser: msgData['role'] == 'user',
+            timestamp: DateTime.parse(msgData['timestamp']),
+            recommendedTools:
+                msgData['recommended_tools'] as Map<String, dynamic>?,
+          ),
+        );
       }
 
       // API returns newest first, reverse to show oldest at top, newest at bottom
@@ -475,7 +516,7 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
           );
         }).toList();
       });
-      
+
       // Check if today's chat is saved after loading saved chats
       _checkIfChatIsSaved();
     } catch (e) {
@@ -490,7 +531,9 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
       if (userId == null) return;
 
       // Get today's date in IST (India Standard Time = UTC+5:30)
-      final today = DateTime.now().toUtc().add(const Duration(hours: 5, minutes: 30));
+      final today = DateTime.now().toUtc().add(
+        const Duration(hours: 5, minutes: 30),
+      );
       final todayDateString = DateFormat('yyyy-MM-dd').format(today);
 
       final doc = await FirebaseFirestore.instance
@@ -531,23 +574,25 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
   // Determine save icon color
   Color _getSaveIconColor() {
     if (!_isChatSaved) {
-      return AppColors.darkGreen; // Not saved - normal color
+      return AppColors.serenityBlue70; // Not saved - normal color
     } else if (_savedMessageCount < _messages.length) {
-      return Colors.orange; // Partially saved - yellow/orange
+      return AppColors.empathyOrange60; // Partially saved - orange
     } else {
-      return AppColors.forestGreen; // Fully saved - filled green
+      return AppColors.serenityBlue60; // Fully saved - filled blue
     }
   }
 
   // Show save confirmation dialog
   Future<void> _showSaveDialog() async {
     // Get today's date in IST (India Standard Time = UTC+5:30)
-    final today = DateTime.now().toUtc().add(const Duration(hours: 5, minutes: 30));
+    final today = DateTime.now().toUtc().add(
+      const Duration(hours: 5, minutes: 30),
+    );
     final todayDateString = DateFormat('yyyy-MM-dd').format(today);
-    
+
     // Check current save status
     final isOverwrite = _isChatSaved && _savedMessageCount < _messages.length;
-    
+
     final result = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
@@ -558,10 +603,26 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
           ),
           title: Row(
             children: [
-              Icon(
-                isOverwrite ? Icons.bookmark_add_rounded : Icons.bookmark_rounded,
-                color: AppColors.forestGreen,
-                size: 28,
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      AppColors.serenityBlue50,
+                      AppColors.serenityBlue70,
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  isOverwrite
+                      ? Icons.bookmark_add_rounded
+                      : Icons.bookmark_rounded,
+                  color: Colors.white,
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -570,7 +631,7 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                   style: GoogleFonts.poppins(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.darkGreen,
+                    color: AppColors.serenityBlue90,
                   ),
                 ),
               ),
@@ -586,17 +647,19 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                     : 'Save this chat for later access?',
                 style: GoogleFonts.poppins(
                   fontSize: 14,
-                  color: AppColors.darkGreen.withOpacity(0.8),
+                  fontWeight: FontWeight.w400,
+                  color: AppColors.serenityBlue80,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.lightBeige,
+                  color: AppColors.serenityBlue10,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: AppColors.sageGreen.withOpacity(0.3),
+                    color: AppColors.serenityBlue30,
+                    width: 1.5,
                   ),
                 ),
                 child: Column(
@@ -604,29 +667,37 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.calendar_today, size: 16, color: AppColors.sageGreen),
+                        Icon(
+                          Icons.calendar_today_rounded,
+                          size: 18,
+                          color: AppColors.serenityBlue60,
+                        ),
                         const SizedBox(width: 8),
                         Text(
                           'Date: ${_formatSavedChatDate(todayDateString)}',
                           style: GoogleFonts.poppins(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
-                            color: AppColors.darkGreen,
+                            color: AppColors.serenityBlue90,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     Row(
                       children: [
-                        Icon(Icons.message, size: 16, color: AppColors.sageGreen),
+                        Icon(
+                          Icons.message_rounded,
+                          size: 18,
+                          color: AppColors.serenityBlue60,
+                        ),
                         const SizedBox(width: 8),
                         Text(
                           'Messages: ${_messages.length}',
                           style: GoogleFonts.poppins(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
-                            color: AppColors.darkGreen,
+                            color: AppColors.serenityBlue90,
                           ),
                         ),
                       ],
@@ -644,20 +715,24 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                 style: GoogleFonts.poppins(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.darkGreen.withOpacity(0.6),
+                  color: AppColors.serenityBlue60,
                 ),
               ),
             ),
             ElevatedButton(
               onPressed: () => Navigator.of(context).pop(true),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.forestGreen,
+                backgroundColor: AppColors.serenityBlue60,
                 foregroundColor: Colors.white,
-                elevation: 0,
+                elevation: 2,
+                shadowColor: AppColors.serenityBlue60.withOpacity(0.3),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
               ),
               child: Text(
                 isOverwrite ? 'Update' : 'Save',
@@ -680,9 +755,11 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
   // Show delete confirmation dialog for current day's chat
   Future<void> _showDeleteDialog() async {
     // Get today's date in IST (India Standard Time = UTC+5:30)
-    final today = DateTime.now().toUtc().add(const Duration(hours: 5, minutes: 30));
+    final today = DateTime.now().toUtc().add(
+      const Duration(hours: 5, minutes: 30),
+    );
     final todayDateString = DateFormat('yyyy-MM-dd').format(today);
-    
+
     final result = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
@@ -693,10 +770,21 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
           ),
           title: Row(
             children: [
-              Icon(
-                Icons.bookmark_remove_rounded,
-                color: Colors.red[700],
-                size: 28,
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.empathyOrange10,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.empathyOrange40,
+                    width: 1.5,
+                  ),
+                ),
+                child: Icon(
+                  Icons.bookmark_remove_rounded,
+                  color: AppColors.empathyOrange70,
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -705,7 +793,7 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                   style: GoogleFonts.poppins(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.darkGreen,
+                    color: AppColors.serenityBlue90,
                   ),
                 ),
               ),
@@ -719,22 +807,28 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                 'This will remove today\'s chat from your saved collection. The messages will remain in your chat history.',
                 style: GoogleFonts.poppins(
                   fontSize: 14,
-                  color: AppColors.darkGreen.withOpacity(0.8),
+                  fontWeight: FontWeight.w400,
+                  color: AppColors.serenityBlue80,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.red[50],
+                  color: AppColors.empathyOrange10,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: Colors.red.withOpacity(0.3),
+                    color: AppColors.empathyOrange30,
+                    width: 1.5,
                   ),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.warning_amber_rounded, size: 20, color: Colors.red[700]),
+                    Icon(
+                      Icons.warning_amber_rounded,
+                      size: 20,
+                      color: AppColors.empathyOrange70,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -742,7 +836,7 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                         style: GoogleFonts.poppins(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
-                          color: Colors.red[700],
+                          color: AppColors.empathyOrange80,
                         ),
                       ),
                     ),
@@ -759,24 +853,28 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                 style: GoogleFonts.poppins(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.darkGreen.withOpacity(0.6),
+                  color: AppColors.serenityBlue60,
                 ),
               ),
             ),
             ElevatedButton(
               onPressed: () => Navigator.of(context).pop(true),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red[700],
+                backgroundColor: AppColors.empathyOrange70,
                 foregroundColor: Colors.white,
-                elevation: 0,
+                elevation: 2,
+                shadowColor: AppColors.empathyOrange70.withOpacity(0.3),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
               ),
               child: Text(
                 'Unsave',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.urbanist(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
@@ -804,10 +902,21 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
           ),
           title: Row(
             children: [
-              Icon(
-                Icons.delete_outline_rounded,
-                color: Colors.red[700],
-                size: 28,
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.empathyOrange10,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.empathyOrange40,
+                    width: 1.5,
+                  ),
+                ),
+                child: Icon(
+                  Icons.delete_outline_rounded,
+                  color: AppColors.empathyOrange70,
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -816,7 +925,7 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                   style: GoogleFonts.poppins(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.darkGreen,
+                    color: AppColors.serenityBlue90,
                   ),
                 ),
               ),
@@ -830,7 +939,8 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                 'This will permanently remove "${_formatSavedChatDate(dateString)}" from your saved collection.',
                 style: GoogleFonts.poppins(
                   fontSize: 14,
-                  color: AppColors.darkGreen.withOpacity(0.8),
+                  fontWeight: FontWeight.w400,
+                  color: AppColors.serenityBlue80,
                 ),
               ),
               const SizedBox(height: 8),
@@ -838,22 +948,28 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                 'The messages will remain in your chat history.',
                 style: GoogleFonts.poppins(
                   fontSize: 13,
-                  color: AppColors.darkGreen.withOpacity(0.6),
+                  fontWeight: FontWeight.w400,
+                  color: AppColors.serenityBlue60,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.red[50],
+                  color: AppColors.empathyOrange10,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: Colors.red.withOpacity(0.3),
+                    color: AppColors.empathyOrange30,
+                    width: 1.5,
                   ),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.warning_amber_rounded, size: 20, color: Colors.red[700]),
+                    Icon(
+                      Icons.warning_amber_rounded,
+                      size: 20,
+                      color: AppColors.empathyOrange70,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -861,7 +977,7 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                         style: GoogleFonts.poppins(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
-                          color: Colors.red[700],
+                          color: AppColors.empathyOrange80,
                         ),
                       ),
                     ),
@@ -878,24 +994,28 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                 style: GoogleFonts.poppins(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.darkGreen.withOpacity(0.6),
+                  color: AppColors.serenityBlue60,
                 ),
               ),
             ),
             ElevatedButton(
               onPressed: () => Navigator.of(context).pop(true),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red[700],
+                backgroundColor: AppColors.empathyOrange70,
                 foregroundColor: Colors.white,
-                elevation: 0,
+                elevation: 2,
+                shadowColor: AppColors.empathyOrange70.withOpacity(0.3),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
               ),
               child: Text(
                 'Delete',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.urbanist(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
@@ -917,15 +1037,18 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
       if (userId == null) return;
 
       // Get today's date in IST (India Standard Time = UTC+5:30)
-      final today = DateTime.now().toUtc().add(const Duration(hours: 5, minutes: 30));
+      final today = DateTime.now().toUtc().add(
+        const Duration(hours: 5, minutes: 30),
+      );
       final todayDateString = DateFormat('yyyy-MM-dd').format(today);
-      
+
       // Check if there are any messages from today
       if (_messages.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No messages to save'),
-            backgroundColor: Colors.orange,
+          SnackBar(
+            content: const Text('No messages to save'),
+            backgroundColor: AppColors.empathyOrange60,
+            behavior: SnackBarBehavior.floating,
           ),
         );
         return;
@@ -938,11 +1061,18 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
           .doc(userId)
           .collection('saved_chats')
           .doc(todayDateString)
-          .set({
-        'date': todayDateString,
-        'saved_at': DateTime.now().toUtc().add(const Duration(hours: 5, minutes: 30)).toIso8601String(),
-        'message_count': _messages.length, // Current count of messages shown
-      }, SetOptions(merge: true)); // merge: true updates if exists, creates if not
+          .set(
+            {
+              'date': todayDateString,
+              'saved_at': DateTime.now()
+                  .toUtc()
+                  .add(const Duration(hours: 5, minutes: 30))
+                  .toIso8601String(),
+              'message_count':
+                  _messages.length, // Current count of messages shown
+            },
+            SetOptions(merge: true),
+          ); // merge: true updates if exists, creates if not
 
       // Update local state
       setState(() {
@@ -955,18 +1085,21 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            _savedMessageCount < _messages.length ? 'Chat updated!' : 'Chat saved!',
+            _savedMessageCount < _messages.length
+                ? 'Chat updated!'
+                : 'Chat saved!',
           ),
-          backgroundColor: AppColors.sageGreen,
+          backgroundColor: AppColors.serenityBlue60,
           behavior: SnackBarBehavior.floating,
         ),
       );
     } catch (e) {
       print('Error saving chat: $e');
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Failed to save chat'),
-          backgroundColor: Colors.red,
+        SnackBar(
+          content: const Text('Failed to save chat'),
+          backgroundColor: AppColors.empathyOrange70,
+          behavior: SnackBarBehavior.floating,
         ),
       );
     }
@@ -998,7 +1131,7 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: const Text('Chat unsaved successfully'),
-            backgroundColor: AppColors.sageGreen,
+            backgroundColor: AppColors.serenityBlue60,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -1007,9 +1140,10 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
       print('Error deleting current chat: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Failed to unsave chat'),
-            backgroundColor: Colors.red,
+          SnackBar(
+            content: const Text('Failed to unsave chat'),
+            backgroundColor: AppColors.empathyOrange70,
+            behavior: SnackBarBehavior.floating,
           ),
         );
       }
@@ -1032,9 +1166,11 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
 
       // Check if we're viewing the deleted chat
       // Get today's date in IST (India Standard Time = UTC+5:30)
-      final today = DateTime.now().toUtc().add(const Duration(hours: 5, minutes: 30));
+      final today = DateTime.now().toUtc().add(
+        const Duration(hours: 5, minutes: 30),
+      );
       final todayDateString = DateFormat('yyyy-MM-dd').format(today);
-      
+
       if (dateString == todayDateString) {
         // If deleted chat is today's chat, update state
         setState(() {
@@ -1049,7 +1185,7 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: const Text('Saved chat deleted successfully'),
-            backgroundColor: AppColors.sageGreen,
+            backgroundColor: AppColors.serenityBlue60,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -1058,9 +1194,10 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
       print('Error deleting saved chat: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Failed to delete saved chat'),
-            backgroundColor: Colors.red,
+          SnackBar(
+            content: const Text('Failed to delete saved chat'),
+            backgroundColor: AppColors.empathyOrange70,
+            behavior: SnackBarBehavior.floating,
           ),
         );
       }
@@ -1078,7 +1215,8 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
         _currentOffset = 0;
         _hasMoreMessages = true;
         _messages.clear();
-        _viewingSavedChatDate = dateString; // Track that we're viewing a saved chat
+        _viewingSavedChatDate =
+            dateString; // Track that we're viewing a saved chat
       });
 
       // Call API endpoint to get messages for this specific date
@@ -1090,15 +1228,18 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
 
       if (response['success'] == true) {
         final messages = response['messages'] as List;
-        
+
         List<ChatMessage> dateMessages = [];
         for (var msgData in messages) {
-          dateMessages.add(ChatMessage(
-            text: msgData['content'] ?? '',
-            isUser: msgData['role'] == 'user',
-            timestamp: DateTime.parse(msgData['timestamp']),
-            recommendedTools: msgData['recommended_tools'] as Map<String, dynamic>?,
-          ));
+          dateMessages.add(
+            ChatMessage(
+              text: msgData['content'] ?? '',
+              isUser: msgData['role'] == 'user',
+              timestamp: DateTime.parse(msgData['timestamp']),
+              recommendedTools:
+                  msgData['recommended_tools'] as Map<String, dynamic>?,
+            ),
+          );
         }
 
         // API returns newest first, reverse to show oldest at top, newest at bottom
@@ -1154,7 +1295,7 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
     final text = _messageController.text.trim();
     // Check if the text contains at least one letter or number
     final hasValidContent = RegExp(r'[a-zA-Z0-9]').hasMatch(text);
-    
+
     setState(() {
       _hasValidInput = hasValidContent;
     });
@@ -1165,11 +1306,9 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
     if (text.isEmpty) return;
 
     // Add user message
-    _addMessage(ChatMessage(
-      text: text,
-      isUser: true,
-      timestamp: DateTime.now(),
-    ));
+    _addMessage(
+      ChatMessage(text: text, isUser: true, timestamp: DateTime.now()),
+    );
     _messageController.clear();
 
     // Show typing indicator
@@ -1190,31 +1329,40 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
 
       if (response != null && response['success'] == true) {
         // Add bot response with recommended tools
-        _addMessage(ChatMessage(
-          text: response['response'],
-          isUser: false,
-          timestamp: DateTime.now(),
-          recommendedTools: response['recommended_tools'] as Map<String, dynamic>?,
-        ));
+        _addMessage(
+          ChatMessage(
+            text: response['response'],
+            isUser: false,
+            timestamp: DateTime.now(),
+            recommendedTools:
+                response['recommended_tools'] as Map<String, dynamic>?,
+          ),
+        );
       } else {
         // Error message
-        _addMessage(ChatMessage(
-          text: "I'm having trouble connecting right now. Please try again in a moment.",
-          isUser: false,
-          timestamp: DateTime.now(),
-          isError: true,
-        ));
+        _addMessage(
+          ChatMessage(
+            text:
+                "I'm having trouble connecting right now. Please try again in a moment.",
+            isUser: false,
+            timestamp: DateTime.now(),
+            isError: true,
+          ),
+        );
       }
     } catch (e) {
       setState(() {
         _isTyping = false;
       });
-      _addMessage(ChatMessage(
-        text: "I'm having trouble connecting right now. Please try again in a moment.",
-        isUser: false,
-        timestamp: DateTime.now(),
-        isError: true,
-      ));
+      _addMessage(
+        ChatMessage(
+          text:
+              "I'm having trouble connecting right now. Please try again in a moment.",
+          isUser: false,
+          timestamp: DateTime.now(),
+          isError: true,
+        ),
+      );
     }
   }
 
@@ -1228,269 +1376,355 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.lightBeige,
-        appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.darkGreen),
-          onPressed: _handleBackPress,
-        ),
-        title: Row(
-          children: [
-            // Serebot avatar
-            ScaleTransition(
-              scale: _pulseAnimation,
-              child: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppColors.darkGreen,
-                    width: 2.5,
+        backgroundColor: AppColors.serenityBlue10,
+        appBar: PreferredSize(
+          preferredSize: const Size.fromHeight(70),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: const BorderRadius.only(
+                bottomLeft: Radius.circular(24),
+                bottomRight: Radius.circular(24),
+              ),
+              border: Border(
+                bottom: BorderSide(color: AppColors.serenityBlue20, width: 1.5),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.serenityBlue30.withOpacity(0.15),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: AppBar(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              leading: Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: IconButton(
+                  icon: Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    color: AppColors.serenityBlue70,
+                    size: 20,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.sageGreen.withOpacity(0.3),
-                      blurRadius: 12,
-                      spreadRadius: 2,
+                  onPressed: _handleBackPress,
+                ),
+              ),
+              title: Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  children: [
+                    // Serebot avatar using SVG
+                    ScaleTransition(
+                      scale: _pulseAnimation,
+                      child: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              AppColors.serenityBlue40,
+                              AppColors.serenityBlue60,
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.serenityBlue60.withOpacity(0.3),
+                              blurRadius: 12,
+                              spreadRadius: 1,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Icon(
+                          Icons.smart_toy_rounded,
+                          color: Colors.white,
+                          size: 24,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Serebot',
+                            style: GoogleFonts.poppins(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.serenityBlue90,
+                            ),
+                          ),
+                          Text(
+                            _viewingSavedChatDate != null
+                                ? 'Viewing saved chat - ${_formatSavedChatDate(_viewingSavedChatDate!)}'
+                                : 'Your AI wellness companion',
+                            style: GoogleFonts.poppins(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w400,
+                              color: AppColors.serenityBlue60,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
-                child: CustomPaint(
-                  size: const Size(32, 32),
-                  painter: SerebotAvatarPainter(),
-                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Serebot',
-                  style: GoogleFonts.poppins(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.darkGreen,
-                  ),
-                ),
-                Text(
-                  _viewingSavedChatDate != null 
-                      ? 'Viewing saved chat - ${_formatSavedChatDate(_viewingSavedChatDate!)}'
-                      : 'Your wellness companion',
-                  style: GoogleFonts.poppins(
-                    fontSize: 11,
-                    color: AppColors.darkGreen.withOpacity(0.6),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-        actions: [
-          // Save chat button - only show when viewing current chat
-          if (_viewingSavedChatDate == null)
-            IconButton(
-              icon: Icon(_getSaveIcon(), color: _getSaveIconColor()),
-              onPressed: () {
-                if (_isChatSaved) {
-                  // If already saved and has new messages, show update dialog
-                  if (_savedMessageCount < _messages.length) {
-                    _showSaveDialog();
-                  } else {
-                    // If fully saved, do nothing on tap (long press for delete)
-                    // Or optionally show a message
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: const Text('Chat already saved. Long press to unsave.'),
-                        backgroundColor: AppColors.sageGreen,
-                        behavior: SnackBarBehavior.floating,
-                        duration: const Duration(seconds: 2),
+              actions: [
+                // Save chat button - only show when viewing current chat
+                if (_viewingSavedChatDate == null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: IconButton(
+                      icon: Icon(
+                        _getSaveIcon(),
+                        color: _getSaveIconColor(),
+                        size: 24,
                       ),
-                    );
-                  }
-                } else {
-                  // If not saved, show save dialog
-                  _showSaveDialog();
-                }
-              },
-              onLongPress: () {
-                // Long press to unsave chat
-                if (_isChatSaved) {
-                  _showDeleteDialog();
-                }
-              },
-              tooltip: _isChatSaved
-                  ? (_savedMessageCount < _messages.length
-                      ? 'Update saved chat'
-                      : 'Chat saved (long press to unsave)')
-                  : 'Save chat',
-            ),
-          // Menu button for saved chats
-          IconButton(
-            icon: Icon(Icons.menu_rounded, color: AppColors.darkGreen),
-            onPressed: () {
-              setState(() {
-                _isSidebarOpen = !_isSidebarOpen;
-              });
-            },
-            tooltip: 'Saved chats',
-          ),
-        ],
-      ),
-      body: Stack(
-        children: [
-          Column(
-            children: [
-              // Chat messages
-              Expanded(
-                child: ListView.builder(
-                  controller: _scrollController,
-                  padding: const EdgeInsets.all(16),
-                  itemCount: _messages.length + (_isTyping ? 1 : 0) + (_isLoadingMore ? 1 : 0),
-                  itemBuilder: (context, index) {
-                    // Show loading indicator at the top
-                    if (_isLoadingMore && index == 0) {
-                      return _buildLoadingIndicator();
-                    }
-                    
-                    // Adjust index if loading indicator is shown
-                    final messageIndex = _isLoadingMore ? index - 1 : index;
-                    
-                    if (_isTyping && messageIndex == _messages.length) {
-                      return _buildTypingIndicator();
-                    }
-                    return _buildMessageBubble(_messages[messageIndex]);
-                  },
-                ),
-              ),
-
-          // Input area - only show when viewing current/live chat
-          if (_viewingSavedChatDate == null)
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, -2),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: AppColors.lightBeige,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(
-                        color: AppColors.sageGreen.withOpacity(0.3),
-                        width: 1,
-                      ),
-                    ),
-                    child: RawKeyboardListener(
-                      focusNode: FocusNode(),
-                      onKey: (RawKeyEvent event) {
-                        if (event is RawKeyDownEvent) {
-                          // Check if Enter key is pressed
-                          if (event.logicalKey == LogicalKeyboardKey.enter) {
-                            // Check if Shift is NOT pressed
-                            if (!event.isShiftPressed) {
-                              // Get current text before TextField processes the enter
-                              final currentText = _messageController.text;
-                              
-                              // Send message immediately
-                              _sendMessage();
-                              
-                              // Schedule removal of any newline that TextField might add
-                              Future.microtask(() {
-                                if (_messageController.text != currentText) {
-                                  // TextField added a newline, remove it
-                                  _messageController.clear();
-                                }
-                              });
-                            }
-                            // If Shift is pressed, allow default newline behavior
+                      onPressed: () {
+                        if (_isChatSaved) {
+                          // If already saved and has new messages, show update dialog
+                          if (_savedMessageCount < _messages.length) {
+                            _showSaveDialog();
+                          } else {
+                            // If fully saved, do nothing on tap (long press for delete)
+                            // Or optionally show a message
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: const Text(
+                                  'Chat already saved. Long press to unsave.',
+                                ),
+                                backgroundColor: AppColors.serenityBlue60,
+                                behavior: SnackBarBehavior.floating,
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
                           }
+                        } else {
+                          // If not saved, show save dialog
+                          _showSaveDialog();
                         }
                       },
-                      child: TextField(
-                        controller: _messageController,
-                        focusNode: _focusNode,
-                        decoration: InputDecoration(
-                          hintText: 'Share what\'s on your mind... (Shift+Enter for new line)',
-                          hintStyle: GoogleFonts.poppins(
-                            fontSize: 14,
-                            color: AppColors.darkGreen.withOpacity(0.5),
-                          ),
-                          border: InputBorder.none,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 12,
-                          ),
-                        ),
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          color: AppColors.darkGreen,
-                        ),
-                        maxLines: null,
-                        textCapitalization: TextCapitalization.sentences,
-                      ),
+                      onLongPress: () {
+                        // Long press to unsave chat
+                        if (_isChatSaved) {
+                          _showDeleteDialog();
+                        }
+                      },
+                      tooltip: _isChatSaved
+                          ? (_savedMessageCount < _messages.length
+                                ? 'Update saved chat'
+                                : 'Chat saved (long press to unsave)')
+                          : 'Save chat',
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                GestureDetector(
-                  onTap: _hasValidInput ? _sendMessage : null,
-                  child: AnimatedOpacity(
-                    opacity: _hasValidInput ? 1.0 : 0.5,
-                    duration: const Duration(milliseconds: 200),
-                    child: Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: _hasValidInput 
-                            ? AppColors.forestGreen 
-                            : AppColors.darkGreen.withOpacity(0.4),
-                        shape: BoxShape.circle,
-                        boxShadow: _hasValidInput ? [
-                          BoxShadow(
-                            color: AppColors.forestGreen.withOpacity(0.3),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ] : [],
-                      ),
-                      child: const Icon(
-                        Icons.send_rounded,
-                        color: Colors.white,
-                        size: 20,
-                      ),
+                // Menu button for saved chats
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: IconButton(
+                    icon: Icon(
+                      Icons.menu_rounded,
+                      color: AppColors.serenityBlue70,
+                      size: 24,
                     ),
+                    onPressed: () {
+                      setState(() {
+                        _isSidebarOpen = !_isSidebarOpen;
+                      });
+                    },
+                    tooltip: 'Saved chats',
                   ),
                 ),
               ],
             ),
           ),
-        ],
-      ),
-      
-      // Sidebar for saved chats
-      if (_isSidebarOpen)
-        Positioned(
-          right: 0,
-          top: 0,
-          bottom: 0,
-          child: _buildSidebar(),
         ),
-        ],
-      ),
+        body: Stack(
+          children: [
+            Column(
+              children: [
+                // Chat messages
+                Expanded(
+                  child: ListView.builder(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.all(16),
+                    itemCount:
+                        _messages.length +
+                        (_isTyping ? 1 : 0) +
+                        (_isLoadingMore ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      // Show loading indicator at the top
+                      if (_isLoadingMore && index == 0) {
+                        return _buildLoadingIndicator();
+                      }
+
+                      // Adjust index if loading indicator is shown
+                      final messageIndex = _isLoadingMore ? index - 1 : index;
+
+                      if (_isTyping && messageIndex == _messages.length) {
+                        return _buildTypingIndicator();
+                      }
+                      return _buildMessageBubble(_messages[messageIndex]);
+                    },
+                  ),
+                ),
+
+                // Input area - only show when viewing current/live chat
+                if (_viewingSavedChatDate == null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 16,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(24),
+                        topRight: Radius.circular(24),
+                      ),
+                      border: Border(
+                        top: BorderSide(
+                          color: AppColors.serenityBlue20,
+                          width: 1.5,
+                        ),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.serenityBlue30.withOpacity(0.15),
+                          blurRadius: 16,
+                          offset: const Offset(0, -6),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: AppColors.serenityBlue10,
+                              borderRadius: BorderRadius.circular(28),
+                              border: Border.all(
+                                color: AppColors.serenityBlue30,
+                                width: 1.5,
+                              ),
+                            ),
+                            child: RawKeyboardListener(
+                              focusNode: FocusNode(),
+                              onKey: (RawKeyEvent event) {
+                                if (event is RawKeyDownEvent) {
+                                  // Check if Enter key is pressed
+                                  if (event.logicalKey ==
+                                      LogicalKeyboardKey.enter) {
+                                    // Check if Shift is NOT pressed
+                                    if (!event.isShiftPressed) {
+                                      // Get current text before TextField processes the enter
+                                      final currentText =
+                                          _messageController.text;
+
+                                      // Send message immediately
+                                      _sendMessage();
+
+                                      // Schedule removal of any newline that TextField might add
+                                      Future.microtask(() {
+                                        if (_messageController.text !=
+                                            currentText) {
+                                          // TextField added a newline, remove it
+                                          _messageController.clear();
+                                        }
+                                      });
+                                    }
+                                    // If Shift is pressed, allow default newline behavior
+                                  }
+                                }
+                              },
+                              child: TextField(
+                                controller: _messageController,
+                                focusNode: _focusNode,
+                                onChanged: (value) => _validateInput(),
+                                decoration: InputDecoration(
+                                  hintText: 'Type to start chatting...',
+                                  hintStyle: GoogleFonts.urbanist(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w400,
+                                    color: AppColors.serenityBlue50,
+                                  ),
+                                  border: InputBorder.none,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 20,
+                                    vertical: 14,
+                                  ),
+                                ),
+                                style: GoogleFonts.urbanist(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.serenityBlue90,
+                                ),
+                                maxLines: null,
+                                textCapitalization:
+                                    TextCapitalization.sentences,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        GestureDetector(
+                          onTap: _hasValidInput ? _sendMessage : null,
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              gradient: _hasValidInput
+                                  ? LinearGradient(
+                                      colors: [
+                                        AppColors.serenityBlue50,
+                                        AppColors.serenityBlue70,
+                                      ],
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                    )
+                                  : null,
+                              color: _hasValidInput
+                                  ? null
+                                  : AppColors.serenityBlue30,
+                              shape: BoxShape.circle,
+                              boxShadow: _hasValidInput
+                                  ? [
+                                      BoxShadow(
+                                        color: AppColors.serenityBlue60
+                                            .withOpacity(0.4),
+                                        blurRadius: 12,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ]
+                                  : [],
+                            ),
+                            child: Icon(
+                              Icons.send_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+
+            // Sidebar for saved chats
+            if (_isSidebarOpen)
+              Positioned(right: 0, top: 0, bottom: 0, child: _buildSidebar()),
+          ],
+        ),
       ), // Close PopScope
     );
   }
@@ -1498,19 +1732,26 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
   Widget _buildSidebar() {
     return Container(
       width: 280,
-      color: Colors.white,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.serenityBlue30.withOpacity(0.2),
+            blurRadius: 20,
+            offset: const Offset(-4, 0),
+          ),
+        ],
+      ),
       child: Column(
         children: [
           // Header
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: AppColors.sageGreen.withOpacity(0.1),
-              border: Border(
-                bottom: BorderSide(
-                  color: AppColors.sageGreen.withOpacity(0.3),
-                  width: 1,
-                ),
+              gradient: LinearGradient(
+                colors: [AppColors.serenityBlue50, AppColors.serenityBlue70],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
             ),
             child: Row(
@@ -1518,14 +1759,18 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
               children: [
                 Text(
                   'Saved Chats',
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.urbanist(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.darkGreen,
+                    color: Colors.white,
                   ),
                 ),
                 IconButton(
-                  icon: Icon(Icons.close, color: AppColors.darkGreen),
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: Colors.white,
+                    size: 24,
+                  ),
                   onPressed: () {
                     setState(() {
                       _isSidebarOpen = false;
@@ -1537,7 +1782,7 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
               ],
             ),
           ),
-          
+
           // Saved chats list
           Expanded(
             child: _savedChats.isEmpty
@@ -1545,17 +1790,25 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          Icons.bookmark_border_rounded,
-                          size: 48,
-                          color: AppColors.darkGreen.withOpacity(0.3),
+                        Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: AppColors.serenityBlue10,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.bookmark_border_rounded,
+                            size: 48,
+                            color: AppColors.serenityBlue50,
+                          ),
                         ),
                         const SizedBox(height: 16),
                         Text(
                           'No saved chats yet',
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.urbanist(
                             fontSize: 14,
-                            color: AppColors.darkGreen.withOpacity(0.5),
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.serenityBlue60,
                           ),
                         ),
                       ],
@@ -1577,17 +1830,17 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
 
   Widget _buildSavedChatTile(SavedChat chat) {
     final isSelected = _currentChatId == chat.id;
-    
+
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: isSelected ? AppColors.sageGreen.withOpacity(0.2) : Colors.transparent,
+        color: isSelected ? AppColors.serenityBlue10 : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isSelected 
-              ? AppColors.sageGreen 
-              : AppColors.sageGreen.withOpacity(0.2),
-          width: 1,
+          color: isSelected
+              ? AppColors.serenityBlue50
+              : AppColors.serenityBlue20,
+          width: isSelected ? 2 : 1,
         ),
       ),
       child: InkWell(
@@ -1602,17 +1855,17 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                 children: [
                   Icon(
                     Icons.bookmark_rounded,
-                    size: 16,
-                    color: AppColors.darkGreen,
+                    size: 18,
+                    color: AppColors.serenityBlue60,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       _formatDate(chat.date),
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.urbanist(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.darkGreen,
+                        color: AppColors.serenityBlue90,
                       ),
                     ),
                   ),
@@ -1621,7 +1874,7 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                     icon: Icon(
                       Icons.more_vert_rounded,
                       size: 20,
-                      color: AppColors.darkGreen.withOpacity(0.7),
+                      color: AppColors.serenityBlue60,
                     ),
                     color: Colors.white,
                     shape: RoundedRectangleBorder(
@@ -1640,12 +1893,12 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                             Icon(
                               Icons.delete_outline_rounded,
                               size: 20,
-                              color: Colors.red[700],
+                              color: AppColors.empathyOrange70,
                             ),
                             const SizedBox(width: 12),
                             Text(
                               'Delete',
-                              style: GoogleFonts.poppins(
+                              style: GoogleFonts.urbanist(
                                 fontSize: 14,
                                 color: Colors.red[700],
                                 fontWeight: FontWeight.w500,
@@ -1661,7 +1914,7 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
               const SizedBox(height: 4),
               Text(
                 '${chat.messageCount} messages',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.urbanist(
                   fontSize: 12,
                   color: AppColors.darkGreen.withOpacity(0.6),
                 ),
@@ -1680,7 +1933,7 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
       final today = DateTime(now.year, now.month, now.day);
       final yesterday = today.subtract(const Duration(days: 1));
       final dateOnly = DateTime(date.year, date.month, date.day);
-      
+
       if (dateOnly == today) {
         return 'Today';
       } else if (dateOnly == yesterday) {
@@ -1695,18 +1948,20 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
 
   Widget _buildMessageBubble(ChatMessage message) {
     // Find if this is the last bot message
-    final isLastBotMessage = !message.isUser && 
+    final isLastBotMessage =
+        !message.isUser &&
         _messages.lastWhere((m) => !m.isUser, orElse: () => message) == message;
-    
+
     final highPriorityTools = !message.isUser && isLastBotMessage
-        ? _getHighPriorityTools(message.recommendedTools) 
+        ? _getHighPriorityTools(message.recommendedTools)
         : <MapEntry<String, dynamic>>[];
-    
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Row(
-        mainAxisAlignment:
-            message.isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: message.isUser
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!message.isUser) ...[
@@ -1716,63 +1971,84 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
               height: 36,
               margin: const EdgeInsets.only(right: 12),
               decoration: BoxDecoration(
-                color: message.isError ? Colors.grey[300] : Colors.white,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: message.isError ? Colors.grey[600]! : AppColors.darkGreen,
-                  width: 2,
+                gradient: LinearGradient(
+                  colors: [AppColors.serenityBlue40, AppColors.serenityBlue60],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
+                shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: message.isError 
-                        ? Colors.grey.withOpacity(0.2)
-                        : AppColors.sageGreen.withOpacity(0.3),
+                    color: AppColors.serenityBlue50.withOpacity(0.3),
                     blurRadius: 8,
                     spreadRadius: 1,
                   ),
                 ],
               ),
-              child: CustomPaint(
-                size: const Size(28, 28),
-                painter: SerebotAvatarPainter(),
+              child: Icon(
+                Icons.smart_toy_rounded,
+                color: Colors.white,
+                size: 20,
               ),
             ),
           ],
-          
+
           // Message bubble with optional tool buttons
           Flexible(
             child: Column(
-              crossAxisAlignment: message.isUser 
-                  ? CrossAxisAlignment.end 
+              crossAxisAlignment: message.isUser
+                  ? CrossAxisAlignment.end
                   : CrossAxisAlignment.start,
               children: [
                 // Message bubble
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 14,
+                  ),
                   decoration: BoxDecoration(
+                    gradient: message.isUser
+                        ? LinearGradient(
+                            colors: [
+                              AppColors.serenityBlue50,
+                              AppColors.serenityBlue70,
+                            ],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                          )
+                        : null,
                     color: message.isUser
-                        ? AppColors.forestGreen
+                        ? null
                         : message.isError
-                            ? Colors.red[50]
-                            : Colors.white,
+                        ? AppColors.empathyOrange10
+                        : Colors.white,
                     borderRadius: BorderRadius.only(
                       topLeft: const Radius.circular(20),
                       topRight: const Radius.circular(20),
-                      bottomLeft: Radius.circular(message.isUser ? 20 : 4),
-                      bottomRight: Radius.circular(message.isUser ? 4 : 20),
+                      bottomLeft: Radius.circular(message.isUser ? 20 : 6),
+                      bottomRight: Radius.circular(message.isUser ? 6 : 20),
                     ),
+                    border: !message.isUser
+                        ? Border.all(
+                            color: AppColors.serenityBlue20,
+                            width: 1.5,
+                          )
+                        : null,
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.08),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
+                        color: message.isUser
+                            ? AppColors.serenityBlue60.withOpacity(0.4)
+                            : AppColors.serenityBlue30.withOpacity(0.2),
+                        blurRadius: message.isUser ? 16 : 12,
+                        offset: Offset(0, message.isUser ? 6 : 4),
+                        spreadRadius: message.isUser ? 1 : 0,
                       ),
                     ],
                   ),
                   child: message.isUser
                       ? Text(
                           message.text,
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.urbanist(
                             fontSize: 14,
                             color: Colors.white,
                             height: 1.5,
@@ -1781,64 +2057,64 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                       : MarkdownBody(
                           data: message.text,
                           styleSheet: MarkdownStyleSheet(
-                            p: GoogleFonts.poppins(
+                            p: GoogleFonts.urbanist(
                               fontSize: 14,
                               color: message.isError
-                                  ? Colors.red[700]
-                                  : AppColors.darkGreen,
+                                  ? AppColors.empathyOrange70
+                                  : AppColors.serenityBlue90,
                               height: 1.5,
                             ),
-                            strong: GoogleFonts.poppins(
+                            strong: GoogleFonts.urbanist(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
                               color: message.isError
-                                  ? Colors.red[900]
-                                  : AppColors.forestGreen,
+                                  ? AppColors.empathyOrange90
+                                  : AppColors.serenityBlue100,
                             ),
-                            em: GoogleFonts.poppins(
+                            em: GoogleFonts.urbanist(
                               fontSize: 14,
                               fontStyle: FontStyle.italic,
                               color: message.isError
-                                  ? Colors.red[700]
-                                  : AppColors.darkGreen,
+                                  ? AppColors.empathyOrange70
+                                  : AppColors.serenityBlue80,
                             ),
-                            listBullet: GoogleFonts.poppins(
+                            listBullet: GoogleFonts.urbanist(
                               fontSize: 14,
                               color: message.isError
-                                  ? Colors.red[700]
-                                  : AppColors.sageGreen,
+                                  ? AppColors.empathyOrange60
+                                  : AppColors.serenityBlue60,
                             ),
                             code: GoogleFonts.sourceCodePro(
                               fontSize: 13,
-                              backgroundColor: AppColors.lightBeige,
-                              color: AppColors.darkGreen,
+                              backgroundColor: AppColors.serenityBlue10,
+                              color: AppColors.serenityBlue80,
                             ),
-                            h1: GoogleFonts.poppins(
+                            h1: GoogleFonts.urbanist(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.forestGreen,
+                              color: AppColors.serenityBlue80,
                             ),
-                            h2: GoogleFonts.poppins(
+                            h2: GoogleFonts.urbanist(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.forestGreen,
+                              color: AppColors.serenityBlue80,
                             ),
-                            h3: GoogleFonts.poppins(
+                            h3: GoogleFonts.urbanist(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.forestGreen,
+                              color: AppColors.serenityBlue70,
                             ),
-                            blockquote: GoogleFonts.poppins(
+                            blockquote: GoogleFonts.urbanist(
                               fontSize: 14,
                               fontStyle: FontStyle.italic,
-                              color: AppColors.sageGreen,
+                              color: AppColors.serenityBlue60,
                             ),
                             blockquoteDecoration: BoxDecoration(
-                              color: AppColors.lightBeige.withOpacity(0.5),
+                              color: AppColors.serenityBlue10,
                               borderRadius: BorderRadius.circular(8),
                               border: Border(
                                 left: BorderSide(
-                                  color: AppColors.sageGreen,
+                                  color: AppColors.serenityBlue50,
                                   width: 3,
                                 ),
                               ),
@@ -1847,7 +2123,7 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                           selectable: true,
                         ),
                 ),
-                
+
                 // Tool recommendation buttons (only for bot messages with high priority tools)
                 if (highPriorityTools.isNotEmpty) ...[
                   const SizedBox(height: 12),
@@ -1856,24 +2132,24 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                     runSpacing: 8,
                     children: highPriorityTools.map((toolEntry) {
                       final toolKey = toolEntry.key;
-                      
+
                       return TweenAnimationBuilder<double>(
                         duration: const Duration(milliseconds: 1000),
                         tween: Tween(begin: 0.0, end: 1.0),
                         curve: Curves.elasticOut,
                         builder: (context, value, child) {
-                          return Transform.scale(
-                            scale: value,
-                            child: child,
-                          );
+                          return Transform.scale(scale: value, child: child);
                         },
                         child: Material(
                           color: Colors.transparent,
                           child: InkWell(
                             onTap: () => _navigateToTool(toolKey),
                             borderRadius: BorderRadius.circular(24),
-                            splashColor: AppColors.darkGreen.withOpacity(0.3),
-                            highlightColor: AppColors.forestGreen.withOpacity(0.2),
+                            splashColor: AppColors.serenityBlue70.withOpacity(
+                              0.3,
+                            ),
+                            highlightColor: AppColors.serenityBlue60
+                                .withOpacity(0.2),
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 300),
                               padding: const EdgeInsets.symmetric(
@@ -1883,8 +2159,8 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
                                   colors: [
-                                    AppColors.forestGreen,
-                                    AppColors.darkGreen,
+                                    AppColors.serenityBlue60,
+                                    AppColors.serenityBlue80,
                                   ],
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
@@ -1892,15 +2168,11 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                                 borderRadius: BorderRadius.circular(24),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: AppColors.forestGreen.withOpacity(0.4),
-                                    blurRadius: 8,
+                                    color: AppColors.serenityBlue60.withOpacity(
+                                      0.4,
+                                    ),
+                                    blurRadius: 12,
                                     offset: const Offset(0, 4),
-                                    spreadRadius: 1,
-                                  ),
-                                  BoxShadow(
-                                    color: Colors.white.withOpacity(0.1),
-                                    blurRadius: 4,
-                                    offset: const Offset(-2, -2),
                                   ),
                                 ],
                               ),
@@ -1915,7 +2187,7 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                                   const SizedBox(width: 8),
                                   Text(
                                     _getToolDisplayName(toolKey),
-                                    style: GoogleFonts.poppins(
+                                    style: GoogleFonts.urbanist(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w600,
                                       color: Colors.white,
@@ -1963,29 +2235,32 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
             height: 36,
             margin: const EdgeInsets.only(right: 12),
             decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: AppColors.darkGreen,
-                width: 2,
+              gradient: LinearGradient(
+                colors: [AppColors.serenityBlue40, AppColors.serenityBlue60],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
+              shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.sageGreen.withOpacity(0.3),
+                  color: AppColors.serenityBlue50.withOpacity(0.3),
                   blurRadius: 8,
                   spreadRadius: 1,
                 ),
               ],
             ),
-            child: CustomPaint(
-              size: const Size(28, 28),
-              painter: SerebotAvatarPainter(),
+            padding: const EdgeInsets.all(7),
+            child: SvgPicture.asset(
+              'assets/Chatbot.svg',
+              width: 22,
+              height: 22,
             ),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: Colors.white,
+              border: Border.all(color: AppColors.serenityBlue20, width: 1.5),
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(20),
                 topRight: Radius.circular(20),
@@ -1994,9 +2269,9 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
+                  color: AppColors.serenityBlue30.withOpacity(0.15),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
                 ),
               ],
             ),
@@ -2028,16 +2303,18 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
               height: 20,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(AppColors.sageGreen),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  AppColors.serenityBlue60,
+                ),
               ),
             ),
             const SizedBox(width: 12),
             Text(
               'Loading previous messages...',
-              style: GoogleFonts.inter(
+              style: GoogleFonts.urbanist(
                 fontSize: 13,
-                color: AppColors.darkGreen.withOpacity(0.6),
-                fontStyle: FontStyle.italic,
+                fontWeight: FontWeight.w500,
+                color: AppColors.serenityBlue70,
               ),
             ),
           ],
@@ -2055,7 +2332,7 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
         final delay = index * 0.2;
         final animValue = (value - delay).clamp(0.0, 1.0);
         final opacity = (animValue * 2).clamp(0.3, 1.0);
-        
+
         return AnimatedOpacity(
           opacity: opacity,
           duration: const Duration(milliseconds: 300),
@@ -2064,7 +2341,7 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
             height: 8,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.sageGreen,
+              color: AppColors.serenityBlue60,
             ),
           ),
         );

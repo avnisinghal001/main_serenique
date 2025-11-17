@@ -21,6 +21,8 @@ dependencies:
   audioplayers: ^6.1.0
   flutter_svg: ^2.0.10+1
   iconsax: ^0.0.8
+  lottie: ^3.1.0
+  shared_preferences: ^2.2.3
 
 dev_dependencies:
   flutter_test:
@@ -57,3 +59,8 @@ flutter:
     - assets/doodle_4.svg
     - assets/doodle_5.svg
     - assets/doodle_6.svg
+    - assets/Group.svg
+    - assets/Group_2.svg
+    - assets/Group_3.svg
+    - assets/Group_1.svg
+    - assets/Yog.json

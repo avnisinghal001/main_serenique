@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:iconsax/iconsax.dart';
 import '../utils/app_colors.dart';
 import '../services/mindfulness_service.dart';
 import 'dart:async';
@@ -46,9 +48,10 @@ class _MindfulnessMeditationScreenState extends State<MindfulnessMeditationScree
       'name': 'Body Scan Meditation',
       'subtitle': 'Progressive relaxation',
       'caption': 'Release tension from head to toe',
-      'color': const Color(0xFFE8F5E9), // Light green
-      'icon': Icons.spa_outlined,
-      'emoji': '',
+      'color': AppColors.mindfulMaroon10,
+      'accentColor': AppColors.mindfulMaroon60,
+      'icon': Icons.spa,
+      'emoji': '🧘',
       'description': 'Systematically focus on different parts of your body, releasing tension and promoting deep relaxation from head to toe.',
       'durationOptions': [5, 10, 15, 20],
       'audioSteps': [
@@ -69,9 +72,10 @@ class _MindfulnessMeditationScreenState extends State<MindfulnessMeditationScree
       'name': 'Mindful Walking',
       'subtitle': 'Moving meditation',
       'caption': 'Connect with each step',
-      'color': const Color(0xFFFFF9C4), // Soft yellow
+      'color': AppColors.mindfulMaroon20,
+      'accentColor': AppColors.mindfulMaroon70,
       'icon': Icons.directions_walk,
-      'emoji': '',
+      'emoji': '🚶',
       'description': 'Practice awareness while walking, feeling each step, breath, and sensation as you move slowly and deliberately.',
       'durationOptions': [5, 10, 15, 20],
       'audioSteps': [
@@ -92,9 +96,10 @@ class _MindfulnessMeditationScreenState extends State<MindfulnessMeditationScree
       'name': 'Mindful Eating',
       'subtitle': 'Sensory awareness',
       'caption': 'Savor each moment',
-      'color': const Color(0xFFFFE0B2), // Soft orange
-      'icon': Icons.restaurant_menu,
-      'emoji': '',
+      'color': AppColors.mindfulMaroon10,
+      'accentColor': AppColors.mindfulMaroon80,
+      'icon': Icons.restaurant,
+      'emoji': '🍽️',
       'description': 'Engage all your senses while eating, appreciating colors, textures, aromas, and flavors with complete presence.',
       'durationOptions': [5, 10, 15],
       'audioSteps': [
@@ -149,6 +154,30 @@ class _MindfulnessMeditationScreenState extends State<MindfulnessMeditationScree
     _clockRotationController.dispose();
     _sessionTimer?.cancel();
     super.dispose();
+  }
+
+  // Get dynamic color based on meditation progress
+  Color _getMeditationPhaseColor() {
+    if (!_sessionActive) {
+      final module = _meditationModules[_openModule!];
+      return module['color'];
+    }
+    
+    final totalSeconds = _selectedDuration * 60;
+    final progress = _elapsedSeconds / totalSeconds;
+    
+    // Early stage (0-30%): Light maroon (calm beginning)
+    if (progress < 0.3) {
+      return AppColors.mindfulMaroon20;
+    }
+    // Deep focus (30-70%): Medium maroon (deep meditation)
+    else if (progress < 0.7) {
+      return AppColors.mindfulMaroon60;
+    }
+    // Final stage (70-100%): Deep maroon (profound peace)
+    else {
+      return AppColors.mindfulMaroon90;
+    }
   }
 
   void _startMeditation() async {
@@ -359,10 +388,11 @@ class _MindfulnessMeditationScreenState extends State<MindfulnessMeditationScree
                 
                 Text(
                   'Session Complete',
-                  style: GoogleFonts.poppins(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.darkGreen,
+                  style: GoogleFonts.urbanist(
+                    fontSize: 32,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.mindfulMaroon90,
+                    letterSpacing: -0.8,
                   ),
                 ),
                 
@@ -371,10 +401,12 @@ class _MindfulnessMeditationScreenState extends State<MindfulnessMeditationScree
                 // Mindful message
                 Text(
                   mindfulMessage,
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: AppColors.deepGreen.withOpacity(0.9),
+                  style: GoogleFonts.urbanist(
+                    fontSize: 15,
+                    color: AppColors.mindfulMaroon80,
+                    fontWeight: FontWeight.w500,
                     fontStyle: FontStyle.italic,
+                    height: 1.5,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -521,23 +553,23 @@ class _MindfulnessMeditationScreenState extends State<MindfulnessMeditationScree
                 
                 const SizedBox(height: 24),
                 
-                // Encouragement message
+                // Encouragement message flat
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: AppColors.sageGreen.withOpacity(0.3),
-                    borderRadius: BorderRadius.circular(16),
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: AppColors.sageGreen.withOpacity(0.5),
+                      color: AppColors.mindfulMaroon60.withOpacity(0.3),
                       width: 2,
                     ),
                   ),
                   child: Text(
                     encouragement,
-                    style: GoogleFonts.poppins(
-                      fontSize: 13,
-                      color: AppColors.darkGreen,
-                      fontWeight: FontWeight.w500,
+                    style: GoogleFonts.urbanist(
+                      fontSize: 14,
+                      color: AppColors.mindfulMaroon90,
+                      fontWeight: FontWeight.w600,
                       height: 1.5,
                     ),
                     textAlign: TextAlign.center,
@@ -546,38 +578,60 @@ class _MindfulnessMeditationScreenState extends State<MindfulnessMeditationScree
                 
                 const SizedBox(height: 24),
                 
-                // Reflection input
+                // Reflection input flat
                 TextField(
                   decoration: InputDecoration(
                     hintText: 'How do you feel? Share your thoughts...',
-                    hintStyle: GoogleFonts.poppins(
-                      fontSize: 13,
-                      color: AppColors.deepGreen.withOpacity(0.5),
+                    hintStyle: GoogleFonts.urbanist(
+                      fontSize: 14,
+                      color: AppColors.mindfulMaroon70.withOpacity(0.5),
+                      fontWeight: FontWeight.w500,
                     ),
                     filled: true,
-                    fillColor: Colors.white.withOpacity(0.7),
+                    fillColor: Colors.white,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide.none,
+                      borderSide: BorderSide(
+                        color: AppColors.mindfulMaroon70.withOpacity(0.2),
+                        width: 1.5,
+                      ),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(
+                        color: AppColors.mindfulMaroon70.withOpacity(0.2),
+                        width: 1.5,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(
+                        color: AppColors.mindfulMaroon70,
+                        width: 2,
+                      ),
                     ),
                     contentPadding: const EdgeInsets.all(16),
                     prefixIcon: Icon(
-                      Icons.edit_note,
-                      color: AppColors.sageGreen,
+                      Iconsax.edit,
+                      color: AppColors.mindfulMaroon70,
                     ),
                   ),
                   maxLines: 3,
-                  style: GoogleFonts.poppins(fontSize: 14),
+                  style: GoogleFonts.urbanist(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.mindfulMaroon90,
+                  ),
                   onChanged: (value) => _reflection = value,
                 ),
                 
                 const SizedBox(height: 28),
                 
-                // Done button
+                // Done button pill
                 SizedBox(
                   width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () async {
+                  child: GestureDetector(
+                    onTap: () async {
                       // Save meditation session to Firebase
                       if (_sessionStartTime != null && _beforeMood != null && _afterMood != null) {
                         final module = _meditationModules[_openModule!];
@@ -638,20 +692,26 @@ class _MindfulnessMeditationScreenState extends State<MindfulnessMeditationScree
                         _reflection = '';
                       });
                     },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.sageGreen,
-                      foregroundColor: Colors.white,
+                    child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 18),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.mindfulMaroon70,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: AppColors.mindfulMaroon80.withOpacity(0.3),
+                          width: 1.5,
+                        ),
                       ),
-                      elevation: 4,
-                    ),
-                    child: Text(
-                      'Complete & Return',
-                      style: GoogleFonts.poppins(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                      child: Center(
+                        child: Text(
+                          'Complete & Return',
+                          style: GoogleFonts.urbanist(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                            letterSpacing: -0.3,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -724,220 +784,234 @@ class _MindfulnessMeditationScreenState extends State<MindfulnessMeditationScree
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _openModule == null
-          ? _buildModuleSelection()
-          : _buildMeditationSession(),
+      backgroundColor: AppColors.optimisticGray10,
+      body: Stack(
+        children: [
+          // Subtle doodle background
+          Positioned.fill(
+            child: Opacity(
+              opacity: 0.03,
+              child: CustomPaint(painter: _DoodleBackgroundPainter()),
+            ),
+          ),
+
+          _openModule == null ? _buildToolSelection() : _buildMeditationSession(),
+        ],
+      ),
     );
   }
 
-  Widget _buildModuleSelection() {
+  Widget _buildToolSelection() {
     return Stack(
       children: [
-        // Animated background
-        AnimatedBuilder(
-          animation: _floatingController,
-          builder: (context, child) {
-            return Container(
-              decoration: BoxDecoration(
-                color: AppColors.lightBeige,
-              ),
-              child: CustomPaint(
-                painter: _FloatingParticlesPainter(_floatingController.value),
-                size: Size.infinite,
-              ),
-            );
-          },
+        // Group.svg at bottom behind everything
+        Positioned(
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: 350,
+          child: Opacity(
+            opacity: 0.35,
+            child: SvgPicture.asset(
+              'assets/Group_3.svg',
+              fit: BoxFit.fitHeight,
+              width: double.infinity,
+            ),
+          ),
         ),
         
-        // Content
-        SafeArea(
-          child: Column(
-            children: [
-              // Header
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    IconButton(
-                      icon: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.3),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(
-                          Icons.arrow_back_rounded,
-                          color: AppColors.darkGreen,
-                          size: 20,
-                        ),
-                      ),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Mindfulness Meditation',
-                            style: GoogleFonts.poppins(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.darkGreen,
-                            ),
-                          ),
-                          Text(
-                            'Find peace in the present moment',
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              color: AppColors.deepGreen.withOpacity(0.7),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+        // Main content
+        Column(
+          children: [
+            // Curved header with doodle background
+            _buildCurvedHeader(),
+
+            // Tools list
+            Expanded(
+              child: ListView.builder(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 100),
+                itemCount: _meditationModules.length,
+                itemBuilder: (context, index) {
+                  return _buildToolCard(_meditationModules[index], index);
+                },
               ),
-              
-              // Welcome message
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.6),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: AppColors.sageGreen.withOpacity(0.3),
-                    width: 1,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Text('', style: const TextStyle(fontSize: 32)),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Text(
-                        'Choose a meditation practice to begin your mindfulness journey',
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          color: AppColors.deepGreen,
-                          height: 1.5,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              
-              // Modules list
-              Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                  itemCount: _meditationModules.length,
-                  itemBuilder: (context, index) {
-                    return _buildModuleCard(_meditationModules[index], index);
-                  },
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ],
     );
   }
 
-  Widget _buildModuleCard(Map<String, dynamic> module, int index) {
-    return GestureDetector(
-      onTap: () {
-        setState(() => _openModule = index);
-      },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        decoration: BoxDecoration(
-          color: module['color'],
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.08),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Row(
-            children: [
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.4),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
+  Widget _buildCurvedHeader() {
+    return Container(
+      height: 280,
+      width: double.infinity,
+      child: Stack(
+        children: [
+          // Curved background with shader
+          Positioned.fill(child: CustomPaint(painter: _CurvedHeaderPainter())),
+
+          // Doodle SVG background
+          Positioned.fill(
+            child: ClipPath(
+              clipper: _CurvedClipper(),
+              child: Opacity(
+                opacity: 0.35,
+                child: SvgPicture.asset(
+                  'assets/doodle_4.svg',
+                  fit: BoxFit.cover,
                 ),
-                child: Center(
-                  child: Text(
-                    module['emoji'],
-                    style: const TextStyle(fontSize: 32),
+              ),
+            ),
+          ),
+
+          // Content
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Back button
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () => Navigator.pop(context),
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.mindfulMaroon70.withOpacity(0.3),
+                            width: 1.5,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Icon(
+                          Iconsax.arrow_left,
+                          color: AppColors.mindfulMaroon80,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const Spacer(),
+
+                  // Title
+                  Text(
+                    'Mindfulness Meditation',
+                    style: GoogleFonts.urbanist(
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      height: 1.1,
+                      letterSpacing: -0.8,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Find peace in the present moment',
+                    style: GoogleFonts.urbanist(
+                      fontSize: 14,
+                      color: Colors.white.withOpacity(0.85),
+                      fontWeight: FontWeight.w400,
+                      height: 1.0,
+                      letterSpacing: 0,
+                    ),
+                  ),
+                  const SizedBox(height: 64),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildToolCard(Map<String, dynamic> tool, int index) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => setState(() => _openModule = index),
+          borderRadius: BorderRadius.circular(20),
+          splashColor: (tool['accentColor'] as Color).withOpacity(0.1),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: AppColors.mindfulMaroon70.withOpacity(0.3),
+                width: 1.5,
+              ),
+            ),
+            child: Row(
+              children: [
+                // Flat icon container
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: AppColors.mindfulMaroon10,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: AppColors.mindfulMaroon60.withOpacity(0.2),
+                      width: 1,
+                    ),
+                  ),
+                  child: Icon(
+                    tool['icon'] as IconData,
+                    color: AppColors.mindfulMaroon70,
+                    size: 26,
                   ),
                 ),
-              ),
-              const SizedBox(width: 20),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      module['name'],
-                      style: GoogleFonts.poppins(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.darkGreen,
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        tool['name'] as String,
+                        style: GoogleFonts.urbanist(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.mindfulMaroon90,
+                          letterSpacing: -0.3,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      module['subtitle'],
-                      style: GoogleFonts.poppins(
-                        fontSize: 13,
-                        color: AppColors.deepGreen,
-                        fontWeight: FontWeight.w600,
+                      const SizedBox(height: 4),
+                      Text(
+                        tool['subtitle'] as String,
+                        style: GoogleFonts.urbanist(
+                          fontSize: 14,
+                          color: AppColors.mindfulMaroon70,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: 0,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      module['caption'],
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: AppColors.darkGreen.withOpacity(0.7),
-                        fontStyle: FontStyle.italic,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.3),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  Icons.arrow_forward_rounded,
-                  color: AppColors.darkGreen,
+                // Arrow with Iconsax
+                Icon(
+                  Iconsax.arrow_right_3,
+                  color: AppColors.mindfulMaroon70,
                   size: 20,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -949,87 +1023,14 @@ class _MindfulnessMeditationScreenState extends State<MindfulnessMeditationScree
     
     return Stack(
       children: [
-        // Animated background
-        AnimatedBuilder(
-          animation: _floatingController,
-          builder: (context, child) {
-            return Container(
-              decoration: BoxDecoration(
-                color: module['color'],
-              ),
-              child: CustomPaint(
-                painter: _FloatingParticlesPainter(_floatingController.value),
-                size: Size.infinite,
-              ),
-            );
-          },
-        ),
-        
-        // Back button
-        Positioned(
-          top: 16,
-          left: 16,
-          child: SafeArea(
-            child: IconButton(
-              icon: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.8),
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Icon(Icons.arrow_back_rounded, color: AppColors.darkGreen, size: 24),
-              ),
-              onPressed: () {
-                if (_sessionActive) {
-                  // Show confirmation dialog if session is active
-                  showDialog(
-                    context: context,
-                    builder: (context) => AlertDialog(
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                      title: Text('End Session?', style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
-                      content: Text(
-                        'Are you sure you want to end this meditation session?',
-                        style: GoogleFonts.poppins(),
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: Text('Continue', style: GoogleFonts.poppins(color: AppColors.sageGreen)),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            Navigator.pop(context);
-                            _sessionTimer?.cancel();
-                            setState(() {
-                              _sessionActive = false;
-                              _openModule = null;
-                            });
-                          },
-                          child: Text('End Session', style: GoogleFonts.poppins(color: Colors.red)),
-                        ),
-                      ],
-                    ),
-                  );
-                } else {
-                  // Simply go back if not in active session
-                  setState(() {
-                    _openModule = null;
-                    _selectedDuration = 5;
-                    _clockAngle = (5 / 60) * 2 * math.pi;
-                  });
-                }
-              },
-            ),
+        // Dynamic background color based on meditation phase
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 1200),
+          curve: Curves.easeInOut,
+          decoration: BoxDecoration(
+            color: _getMeditationPhaseColor(),
           ),
         ),
-        
         // Main content
         Column(
           children: [
@@ -1041,6 +1042,109 @@ class _MindfulnessMeditationScreenState extends State<MindfulnessMeditationScree
               ),
             ),
           ],
+        ),
+        // Back button (always on top)
+        Positioned(
+          top: 16,
+          left: 16,
+          child: SafeArea(
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () {
+                  if (_sessionActive) {
+                    // Show confirmation dialog if session is active
+                    showDialog(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                        title: Text(
+                          'End Session?',
+                          style: GoogleFonts.urbanist(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.mindfulMaroon90,
+                          ),
+                        ),
+                        content: Text(
+                          'Are you sure you want to end this meditation session?',
+                          style: GoogleFonts.urbanist(
+                            fontSize: 16,
+                            color: AppColors.mindfulMaroon80,
+                          ),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: Text(
+                              'Cancel',
+                              style: GoogleFonts.urbanist(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.mindfulMaroon70,
+                              ),
+                            ),
+                          ),
+                          ElevatedButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                              _sessionTimer?.cancel();
+                              setState(() {
+                                _sessionActive = false;
+                                _openModule = null;
+                              });
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.mindfulMaroon70,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(
+                              'End Session',
+                              style: GoogleFonts.urbanist(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  } else {
+                    // Simply go back if not in active session
+                    setState(() {
+                      _openModule = null;
+                      _selectedDuration = 5;
+                      _clockAngle = (5 / 60) * 2 * math.pi;
+                    });
+                  }
+                },
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.mindfulMaroon70.withOpacity(0.3),
+                      width: 1.5,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Icon(Iconsax.arrow_left, color: AppColors.mindfulMaroon80, size: 20),
+                ),
+              ),
+            ),
+          ),
         ),
       ],
     );
@@ -1064,65 +1168,58 @@ class _MindfulnessMeditationScreenState extends State<MindfulnessMeditationScree
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const SizedBox(height: 80),
-                  // Module emoji
+                  // Module emoji flat
                   Container(
-                    width: 100,
-                    height: 100,
+                    width: 120,
+                    height: 120,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.5),
+                      color: AppColors.mindfulMaroon10,
                       shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.white.withOpacity(0.3),
-                          blurRadius: 30,
-                          spreadRadius: 5,
-                        ),
-                      ],
+                      border: Border.all(
+                        color: AppColors.mindfulMaroon60.withOpacity(0.3),
+                        width: 2,
+                      ),
                     ),
                     child: Center(
                       child: Text(
                         module['emoji'],
-                        style: const TextStyle(fontSize: 50),
+                        style: const TextStyle(fontSize: 56),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 40),
                   
-                  // Module info
+                  // Module info flat
                   Container(
-                    padding: const EdgeInsets.all(28),
+                    padding: const EdgeInsets.all(32),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.4),
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(24),
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.6),
-                        width: 2,
+                        color: AppColors.mindfulMaroon70.withOpacity(0.2),
+                        width: 1.5,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 20,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
                     ),
                     child: Column(
                       children: [
                         Text(
                           module['name'],
-                          style: GoogleFonts.poppins(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.darkGreen,
+                          style: GoogleFonts.urbanist(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.mindfulMaroon90,
+                            height: 1.2,
+                            letterSpacing: -0.5,
                           ),
                           textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 16),
                         Text(
                           module['description'],
-                          style: GoogleFonts.poppins(
-                            fontSize: 15,
-                            color: AppColors.deepGreen.withOpacity(0.8),
+                          style: GoogleFonts.urbanist(
+                            fontSize: 16,
+                            color: AppColors.mindfulMaroon70,
+                            fontWeight: FontWeight.w500,
                             height: 1.6,
                           ),
                           textAlign: TextAlign.center,
@@ -1131,35 +1228,37 @@ class _MindfulnessMeditationScreenState extends State<MindfulnessMeditationScree
                     ),
                   ),
                   
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 40),
                   
-                  // Interactive Clock Timer
+                  // Interactive Clock Timer flat
                   Container(
-                    padding: const EdgeInsets.all(28),
+                    padding: const EdgeInsets.all(32),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.4),
-                      borderRadius: BorderRadius.circular(20),
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.6),
-                        width: 2,
+                        color: AppColors.mindfulMaroon70.withOpacity(0.2),
+                        width: 1.5,
                       ),
                     ),
                     child: Column(
                       children: [
                         Text(
                           'Set Your Duration',
-                          style: GoogleFonts.poppins(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.darkGreen,
+                          style: GoogleFonts.urbanist(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.mindfulMaroon90,
+                            letterSpacing: -0.3,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           'Rotate the hand to choose',
-                          style: GoogleFonts.poppins(
-                            fontSize: 12,
-                            color: AppColors.deepGreen.withOpacity(0.7),
+                          style: GoogleFonts.urbanist(
+                            fontSize: 13,
+                            color: AppColors.mindfulMaroon70,
+                            fontWeight: FontWeight.w500,
                             fontStyle: FontStyle.italic,
                           ),
                         ),
@@ -1192,61 +1291,77 @@ class _MindfulnessMeditationScreenState extends State<MindfulnessMeditationScree
                         
                         const SizedBox(height: 20),
                         
-                        // Duration display
+                        // Duration display pill
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
+                          padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 16),
                           decoration: BoxDecoration(
-                            color: AppColors.sageGreen,
-                            borderRadius: BorderRadius.circular(20),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.sageGreen.withOpacity(0.3),
-                                blurRadius: 10,
-                                spreadRadius: 2,
+                            color: AppColors.mindfulMaroon70,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: AppColors.mindfulMaroon80.withOpacity(0.3),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Iconsax.clock,
+                                color: Colors.white,
+                                size: 22,
+                              ),
+                              const SizedBox(width: 12),
+                              Text(
+                                '$_selectedDuration minutes',
+                                style: GoogleFonts.urbanist(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                  letterSpacing: -0.3,
+                                ),
                               ),
                             ],
-                          ),
-                          child: Text(
-                            '$_selectedDuration minutes',
-                            style: GoogleFonts.poppins(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
                   
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 48),
                   
-                  // Start button
-                  ElevatedButton(
-                    onPressed: _startMeditation,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: AppColors.darkGreen,
-                      padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 18),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      elevation: 8,
-                      shadowColor: Colors.black.withOpacity(0.2),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Start Meditation',
-                          style: GoogleFonts.poppins(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                          ),
+                  // Start button pill
+                  GestureDetector(
+                    onTap: _startMeditation,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 56, vertical: 20),
+                      decoration: BoxDecoration(
+                        color: AppColors.mindfulMaroon70,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: AppColors.mindfulMaroon80.withOpacity(0.3),
+                          width: 1.5,
                         ),
-                        const SizedBox(width: 8),
-                        Icon(Icons.spa, size: 24),
-                      ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Start Meditation',
+                            style: GoogleFonts.urbanist(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Icon(
+                            Iconsax.play_circle5,
+                            size: 26,
+                            color: Colors.white,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 40),
@@ -1277,36 +1392,27 @@ class _MindfulnessMeditationScreenState extends State<MindfulnessMeditationScree
       children: [
         const SizedBox(height: 80),
         
-        // Pulsing meditation orb
+        // Pulsing meditation orb flat
         AnimatedBuilder(
           animation: _pulseAnimation,
           builder: (context, child) {
             return Transform.scale(
               scale: _pulseAnimation.value,
               child: Container(
-                width: 200,
-                height: 200,
+                width: 240,
+                height: 240,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      Colors.white.withOpacity(0.9),
-                      Colors.white.withOpacity(0.5),
-                      Colors.white.withOpacity(0.1),
-                    ],
+                  color: Colors.white,
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.3),
+                    width: 3,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.white.withOpacity(0.5),
-                      blurRadius: 60,
-                      spreadRadius: 20,
-                    ),
-                  ],
                 ),
                 child: Center(
                   child: Text(
                     module['emoji'],
-                    style: const TextStyle(fontSize: 80),
+                    style: const TextStyle(fontSize: 96),
                   ),
                 ),
               ),
@@ -1316,48 +1422,53 @@ class _MindfulnessMeditationScreenState extends State<MindfulnessMeditationScree
         
         const SizedBox(height: 60),
         
-        // Timer display
+        // Timer display pill
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 20),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.7),
-            borderRadius: BorderRadius.circular(30),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: AppColors.mindfulMaroon70.withOpacity(0.3),
+              width: 2,
+            ),
           ),
           child: Text(
             '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}',
-            style: GoogleFonts.poppins(
-              fontSize: 48,
-              fontWeight: FontWeight.w300,
-              color: AppColors.darkGreen,
+            style: GoogleFonts.urbanist(
+              fontSize: 56,
+              fontWeight: FontWeight.w800,
+              color: AppColors.mindfulMaroon80,
+              letterSpacing: -1,
             ),
           ),
         ),
         
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
         
-        // Progress bar
+        // Progress bar flat
         Container(
-          width: 300,
-          height: 8,
+          width: 320,
+          height: 10,
           margin: const EdgeInsets.symmetric(horizontal: 40),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.3),
-            borderRadius: BorderRadius.circular(4),
+            color: Colors.white.withOpacity(0.95),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: Colors.white.withOpacity(0.4),
+              width: 1.5,
+            ),
           ),
-          child: FractionallySizedBox(
-            widthFactor: progress,
-            alignment: Alignment.centerLeft,
-            child: Container(
-              decoration: BoxDecoration(
-                color: AppColors.sageGreen,
-                borderRadius: BorderRadius.circular(4),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: FractionallySizedBox(
+              widthFactor: progress,
+              alignment: Alignment.centerLeft,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: AppColors.mindfulMaroon70,
+                  borderRadius: BorderRadius.circular(999),
+                ),
               ),
             ),
           ),
@@ -1365,19 +1476,24 @@ class _MindfulnessMeditationScreenState extends State<MindfulnessMeditationScree
         
         const SizedBox(height: 40),
         
-        // Current guidance step
+        // Current guidance step flat
         Container(
           margin: const EdgeInsets.symmetric(horizontal: 40),
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(28),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.6),
+            color: Colors.white.withOpacity(0.15),
             borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: Colors.white.withOpacity(0.3),
+              width: 1.5,
+            ),
           ),
           child: Text(
             currentStep,
-            style: GoogleFonts.poppins(
-              fontSize: 16,
-              color: AppColors.deepGreen,
+            style: GoogleFonts.urbanist(
+              fontSize: 17,
+              color: Colors.white,
+              fontWeight: FontWeight.w500,
               height: 1.6,
               fontStyle: FontStyle.italic,
             ),
@@ -1387,76 +1503,102 @@ class _MindfulnessMeditationScreenState extends State<MindfulnessMeditationScree
         
         const SizedBox(height: 40),
         
-        // Play/Pause button
+        // Control buttons flat
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            IconButton(
-              onPressed: _togglePause,
-              icon: Container(
+            GestureDetector(
+              onTap: _togglePause,
+              child: Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.8),
+                  color: Colors.white,
                   shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.4),
+                    width: 1.5,
+                  ),
                 ),
                 child: Icon(
-                  _isPaused ? Icons.play_arrow : Icons.pause,
+                  _isPaused ? Iconsax.play : Iconsax.pause,
                   size: 32,
-                  color: AppColors.darkGreen,
+                  color: AppColors.mindfulMaroon80,
                 ),
               ),
             ),
-            const SizedBox(width: 20),
-            IconButton(
-              onPressed: () {
+            const SizedBox(width: 24),
+            GestureDetector(
+              onTap: () {
                 showDialog(
                   context: context,
                   builder: (context) => AlertDialog(
-                    title: Text('End Session?', style: GoogleFonts.poppins()),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                    title: Text(
+                      'End Session?',
+                      style: GoogleFonts.urbanist(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.mindfulMaroon90,
+                      ),
+                    ),
                     content: Text(
                       'Do you want to end this meditation session now?',
-                      style: GoogleFonts.poppins(),
+                      style: GoogleFonts.urbanist(
+                        fontSize: 16,
+                        color: AppColors.mindfulMaroon80,
+                      ),
                     ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(context),
-                        child: Text('Continue', style: GoogleFonts.poppins()),
+                        child: Text(
+                          'Continue',
+                          style: GoogleFonts.urbanist(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.mindfulMaroon70,
+                          ),
+                        ),
                       ),
-                      TextButton(
+                      ElevatedButton(
                         onPressed: () {
                           Navigator.pop(context);
                           _endSession();
                         },
-                        child: Text('End Now', style: GoogleFonts.poppins()),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.mindfulMaroon70,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: Text(
+                          'End Now',
+                          style: GoogleFonts.urbanist(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 );
               },
-              icon: Container(
+              child: Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.8),
+                  color: Colors.white,
                   shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.4),
+                    width: 1.5,
+                  ),
                 ),
                 child: Icon(
-                  Icons.stop,
+                  Iconsax.stop_circle,
                   size: 32,
-                  color: AppColors.darkGreen,
+                  color: AppColors.mindfulMaroon80,
                 ),
               ),
             ),
@@ -1504,14 +1646,14 @@ class _ClockTimerPainter extends CustomPainter {
 
     // Draw clock border
     final borderPaint = Paint()
-      ..color = AppColors.sageGreen.withOpacity(0.5)
+      ..color = AppColors.mindfulMaroon60.withOpacity(0.4)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3;
     canvas.drawCircle(center, radius, borderPaint);
 
     // Draw darkened arc (selected duration)
     final arcPaint = Paint()
-      ..color = AppColors.sageGreen.withOpacity(0.3)
+      ..color = AppColors.mindfulMaroon70.withOpacity(0.2)
       ..style = PaintingStyle.fill;
     
     final arcRect = Rect.fromCircle(center: center, radius: radius);
@@ -1537,7 +1679,7 @@ class _ClockTimerPainter extends CustomPainter {
       final endY = center.dy + endRadius * math.sin(hourAngle);
       
       final markPaint = Paint()
-        ..color = AppColors.darkGreen.withOpacity(isMainMark ? 0.6 : 0.3)
+        ..color = AppColors.mindfulMaroon80.withOpacity(isMainMark ? 0.6 : 0.3)
         ..strokeWidth = isMainMark ? 3 : 2
         ..strokeCap = StrokeCap.round;
       
@@ -1567,10 +1709,10 @@ class _ClockTimerPainter extends CustomPainter {
       
       textPainter.text = TextSpan(
         text: '${hour * 5}', // Convert to minutes (12=60, 3=15, 6=30, 9=45)
-        style: GoogleFonts.poppins(
+        style: GoogleFonts.urbanist(
           fontSize: 14,
-          fontWeight: FontWeight.w600,
-          color: AppColors.darkGreen.withOpacity(0.7),
+          fontWeight: FontWeight.w700,
+          color: AppColors.mindfulMaroon80.withOpacity(0.7),
         ),
       );
       
@@ -1602,7 +1744,7 @@ class _ClockTimerPainter extends CustomPainter {
     
     // Hand line
     final handPaint = Paint()
-      ..color = AppColors.sageGreen
+      ..color = AppColors.mindfulMaroon70
       ..strokeWidth = 6
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(center, Offset(handEndX, handEndY), handPaint);
@@ -1627,13 +1769,13 @@ class _ClockTimerPainter extends CustomPainter {
     pointerPath.close();
     
     final pointerPaint = Paint()
-      ..color = AppColors.sageGreen
+      ..color = AppColors.mindfulMaroon70
       ..style = PaintingStyle.fill;
     canvas.drawPath(pointerPath, pointerPaint);
 
     // Center dot
     final centerDotPaint = Paint()
-      ..color = AppColors.darkGreen
+      ..color = AppColors.mindfulMaroon90
       ..style = PaintingStyle.fill;
     canvas.drawCircle(center, 8, centerDotPaint);
     
@@ -1650,31 +1792,95 @@ class _ClockTimerPainter extends CustomPainter {
   }
 }
 
-// Floating particles painter for ambient background
-class _FloatingParticlesPainter extends CustomPainter {
-  final double animationValue;
-  
-  _FloatingParticlesPainter(this.animationValue);
-  
+// Custom painter for subtle doodle background pattern
+class _DoodleBackgroundPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..style = PaintingStyle.fill;
+      ..color = AppColors.mindfulMaroon60.withOpacity(0.03)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+
+    final random = math.Random(789); // Fixed seed for consistent patterns
     
-    final random = math.Random(42); // Fixed seed for consistent particles
-    
-    for (int i = 0; i < 20; i++) {
-      final x = random.nextDouble() * size.width;
-      final baseY = random.nextDouble() * size.height;
-      final y = baseY + (math.sin(animationValue * 2 * math.pi + i) * 30);
-      final radius = 2 + random.nextDouble() * 4;
-      final opacity = 0.1 + random.nextDouble() * 0.3;
+    // Draw subtle geometric doodles
+    for (int i = 0; i < 15; i++) {
+      final x = size.width * random.nextDouble();
+      final y = size.height * random.nextDouble();
+      final radius = 20.0 + (random.nextDouble() * 40);
       
-      paint.color = AppColors.sageGreen.withOpacity(opacity);
-      canvas.drawCircle(Offset(x, y), radius, paint);
+      // Draw circles
+      if (i % 3 == 0) {
+        canvas.drawCircle(Offset(x, y), radius, paint);
+      }
+      // Draw arcs
+      else if (i % 3 == 1) {
+        final rect = Rect.fromCircle(center: Offset(x, y), radius: radius);
+        canvas.drawArc(rect, 0, math.pi * 1.5, false, paint);
+      }
+      // Draw lines
+      else {
+        final endX = x + (random.nextDouble() * 60 - 30);
+        final endY = y + (random.nextDouble() * 60 - 30);
+        canvas.drawLine(Offset(x, y), Offset(endX, endY), paint);
+      }
     }
   }
-  
+
   @override
-  bool shouldRepaint(_FloatingParticlesPainter oldDelegate) => true;
+  bool shouldRepaint(_DoodleBackgroundPainter oldDelegate) => false;
+}
+
+// Curved header painter with gradient shader
+class _CurvedHeaderPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..shader = LinearGradient(
+        colors: [AppColors.mindfulMaroon60, AppColors.mindfulMaroon80],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
+      ..style = PaintingStyle.fill;
+
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(0, size.height * 0.70)
+      ..quadraticBezierTo(
+        size.width * 0.5,
+        size.height * 1.05,
+        size.width,
+        size.height * 0.70,
+      )
+      ..lineTo(size.width, 0)
+      ..close();
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// Curved clipper for the SVG background
+class _CurvedClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(0, size.height * 0.70)
+      ..quadraticBezierTo(
+        size.width * 0.5,
+        size.height * 1.05,
+        size.width,
+        size.height * 0.70,
+      )
+      ..lineTo(size.width, 0)
+      ..close();
+
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }

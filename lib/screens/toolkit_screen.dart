@@ -10,14 +10,14 @@ import 'body_relaxation_screen.dart';
 import 'serebot_chat_screen.dart';
 
 /// Wellness Toolkit Screen - Flat UI Design
-/// 
+///
 /// SF-startup style with:
 /// - Ultra-clean flat aesthetic
 /// - Silhouette-driven design
 /// - Decorative doodle SVGs
 /// - Bluish-whitish Serenique theme
 /// - High whitespace discipline
-/// 
+///
 /// Features:
 /// - Grounding Techniques
 /// - Breathing Exercises
@@ -40,7 +40,7 @@ class _ToolkitScreenState extends State<ToolkitScreen> {
       body: Stack(
         children: [
           // Large background doodle - top-right
-          
+
           // Chatbot decoration - bottom-right
           Positioned(
             bottom: 80,
@@ -54,18 +54,21 @@ class _ToolkitScreenState extends State<ToolkitScreen> {
               ),
             ),
           ),
-          
+
           // Main content
           SafeArea(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 20,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: 24),
-                    
+
                     // Header Section
                     Text(
                       'Wellness Toolkit',
@@ -77,9 +80,9 @@ class _ToolkitScreenState extends State<ToolkitScreen> {
                         height: 1.1,
                       ),
                     ),
-                    
+
                     const SizedBox(height: 12),
-                    
+
                     Text(
                       'Choose a tool that feels right for you',
                       style: GoogleFonts.urbanist(
@@ -89,11 +92,11 @@ class _ToolkitScreenState extends State<ToolkitScreen> {
                         letterSpacing: 0.1,
                       ),
                     ),
-                    
+
                     const SizedBox(height: 40),
-                    
+
                     // Chat with Serebot Card
-                    
+
                     // Toolkit Grid - 2x2
                     GridView.count(
                       shrinkWrap: true,
@@ -109,54 +112,72 @@ class _ToolkitScreenState extends State<ToolkitScreen> {
                           title: 'Grounding',
                           subtitle: 'Stay present',
                           icon: Iconsax.tree,
-                          backgroundColor: AppColors.gentleGreen60.withOpacity(0.12),
-                          iconColor: AppColors.gentleGreen70,
+                          backgroundColor: AppColors.gentleGreen10,
+                          iconColor: AppColors.gentleGreen60,
+                          titleColor: AppColors.gentleGreen90,
+                          subtitleColor: AppColors.gentleGreen70,
                           doodleAsset: 'assets/doodle_6.svg',
-                          onTap: () => _navigateToScreen(context, const GroundingTechniquesScreen()),
+                          onTap: () => _navigateToScreen(
+                            context,
+                            const GroundingTechniquesScreen(),
+                          ),
                         ),
-                        
+
                         _buildToolkitCard(
                           context: context,
                           index: 1,
                           title: 'Breathing',
                           subtitle: 'Find calm',
                           icon: Iconsax.wind_2,
-                          backgroundColor: AppColors.serenityBlue60.withOpacity(0.12),
-                          iconColor: AppColors.serenityBlue70,
+                          backgroundColor: AppColors.empathyOrange10,
+                          iconColor: AppColors.empathyOrange60,
+                          titleColor: AppColors.empathyOrange90,
+                          subtitleColor: AppColors.empathyOrange70,
                           doodleAsset: 'assets/doodle_6.svg',
-                          onTap: () => _navigateToScreen(context, const BreathingExercisesScreen()),
+                          onTap: () => _navigateToScreen(
+                            context,
+                            const BreathingExercisesScreen(),
+                          ),
                         ),
-                        
+
                         _buildToolkitCard(
                           context: context,
                           index: 2,
                           title: 'Mindfulness',
                           subtitle: 'Be aware',
                           icon: Iconsax.lovely,
-                          backgroundColor: Color(0xFFE1BEE7).withOpacity(0.35),
-                          iconColor: Color(0xFFAB47BC),
+                          backgroundColor: AppColors.mindfulMaroon10,
+                          iconColor: AppColors.mindfulMaroon60,
+                          titleColor: AppColors.mindfulMaroon90,
+                          subtitleColor: AppColors.mindfulMaroon70,
                           doodleAsset: 'assets/doodle_6.svg',
-                          onTap: () => _navigateToScreen(context, const MindfulnessMeditationScreen()),
+                          onTap: () => _navigateToScreen(
+                            context,
+                            const MindfulnessMeditationScreen(),
+                          ),
                         ),
-                        
+
                         _buildToolkitCard(
                           context: context,
                           index: 3,
                           title: 'Relaxation',
                           subtitle: 'Release tension',
                           icon: Iconsax.heart,
-                          backgroundColor: AppColors.mindfulMaroon60.withOpacity(0.12),
-                          iconColor: AppColors.mindfulMaroon70,
+                          backgroundColor: AppColors.serenityBlue10,
+                          iconColor: AppColors.serenityBlue60,
+                          titleColor: AppColors.serenityBlue90,
+                          subtitleColor: AppColors.serenityBlue70,
                           doodleAsset: 'assets/doodle_6.svg',
-                          onTap: () => _navigateToScreen(context, const BodyRelaxationScreen()),
+                          onTap: () => _navigateToScreen(
+                            context,
+                            const BodyRelaxationScreen(),
+                          ),
                         ),
                       ],
                     ),
-                    
+
                     const SizedBox(height: 32),
                     _buildSerebotCard(),
-                    
-                    
 
                     const SizedBox(height: 100), // Space for bottom nav
                   ],
@@ -179,21 +200,20 @@ class _ToolkitScreenState extends State<ToolkitScreen> {
           const begin = Offset(0.0, 0.05);
           const end = Offset.zero;
           const curve = Curves.easeOut;
-          
-          var tween = Tween(begin: begin, end: end).chain(
-            CurveTween(curve: curve),
-          );
-          
-          var fadeAnimation = Tween(begin: 0.0, end: 1.0).animate(
-            CurvedAnimation(parent: animation, curve: curve),
-          );
-          
+
+          var tween = Tween(
+            begin: begin,
+            end: end,
+          ).chain(CurveTween(curve: curve));
+
+          var fadeAnimation = Tween(
+            begin: 0.0,
+            end: 1.0,
+          ).animate(CurvedAnimation(parent: animation, curve: curve));
+
           return SlideTransition(
             position: animation.drive(tween),
-            child: FadeTransition(
-              opacity: fadeAnimation,
-              child: child,
-            ),
+            child: FadeTransition(opacity: fadeAnimation, child: child),
           );
         },
         transitionDuration: const Duration(milliseconds: 350),
@@ -206,9 +226,7 @@ class _ToolkitScreenState extends State<ToolkitScreen> {
     return GestureDetector(
       onTap: () {
         Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => const SerebotChatScreen(),
-          ),
+          MaterialPageRoute(builder: (context) => const SerebotChatScreen()),
         );
       },
       child: Container(
@@ -237,7 +255,7 @@ class _ToolkitScreenState extends State<ToolkitScreen> {
                 ),
               ),
             ),
-            
+
             // Content on top - z-index 1
             Positioned.fill(
               child: Padding(
@@ -277,9 +295,9 @@ class _ToolkitScreenState extends State<ToolkitScreen> {
                         ],
                       ),
                     ),
-                    
+
                     const SizedBox(width: 12),
-                    
+
                     // Arrow icon
                     Icon(
                       Icons.arrow_forward_rounded,
@@ -305,11 +323,13 @@ class _ToolkitScreenState extends State<ToolkitScreen> {
     required IconData icon,
     required Color backgroundColor,
     required Color iconColor,
+    required Color titleColor,
+    required Color subtitleColor,
     required String doodleAsset,
     required VoidCallback onTap,
   }) {
     final isHovered = _hoveredIndex == index;
-    
+
     return GestureDetector(
       onTap: onTap,
       onTapDown: (_) => setState(() => _hoveredIndex = index),
@@ -323,10 +343,7 @@ class _ToolkitScreenState extends State<ToolkitScreen> {
           decoration: BoxDecoration(
             color: backgroundColor,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: iconColor.withOpacity(0.15),
-              width: 1.5,
-            ),
+            border: Border.all(color: iconColor.withOpacity(0.15), width: 1.5),
           ),
           child: Stack(
             children: [
@@ -344,7 +361,7 @@ class _ToolkitScreenState extends State<ToolkitScreen> {
                   ),
                 ),
               ),
-              
+
               // Card content on top
               Padding(
                 padding: const EdgeInsets.all(20),
@@ -359,41 +376,37 @@ class _ToolkitScreenState extends State<ToolkitScreen> {
                         color: iconColor.withOpacity(0.15),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        icon,
-                        color: iconColor,
-                        size: 28,
-                      ),
+                      child: Icon(icon, color: iconColor, size: 28),
                     ),
-                    
+
                     const Spacer(),
-                    
+
                     // Title
                     Text(
                       title,
                       style: GoogleFonts.urbanist(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.serenityBlue90,
+                        color: titleColor,
                         letterSpacing: -0.3,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    
+
                     const SizedBox(height: 4),
-                    
+
                     // Subtitle
                     Text(
                       subtitle,
                       style: GoogleFonts.urbanist(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.serenityBlue70,
+                        color: subtitleColor,
                         letterSpacing: 0.1,
                       ),
                     ),
-                    
+
                     const SizedBox(height: 4),
                   ],
                 ),

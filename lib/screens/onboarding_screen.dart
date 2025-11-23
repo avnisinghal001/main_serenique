@@ -159,7 +159,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   /// Curved Header with Gradient & Logo
   Widget _buildCurvedHeader(OnboardingData data) {
     return SizedBox(
-      height: 180,
       child: Stack(
         children: [
           // Curved gradient background

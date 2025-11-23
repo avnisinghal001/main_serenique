@@ -811,7 +811,7 @@ class _MindfulnessMeditationScreenState extends State<MindfulnessMeditationScree
           right: 0,
           height: 350,
           child: Opacity(
-            opacity: 0.35,
+            opacity: 0.15,
             child: SvgPicture.asset(
               'assets/Group_3.svg',
               fit: BoxFit.fitHeight,
@@ -856,7 +856,7 @@ class _MindfulnessMeditationScreenState extends State<MindfulnessMeditationScree
             child: ClipPath(
               clipper: _CurvedClipper(),
               child: Opacity(
-                opacity: 0.35,
+                opacity: 0.15,
                 child: SvgPicture.asset(
                   'assets/doodle_4.svg',
                   fit: BoxFit.cover,

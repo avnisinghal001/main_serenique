@@ -729,7 +729,7 @@ class _BreathingExercisesScreenState extends State<BreathingExercisesScreen>
           right: 0,
           height: 350,
           child: Opacity(
-            opacity: 0.35,
+            opacity: 0.15,
             child: SvgPicture.asset(
               'assets/Group_2.svg',
               fit: BoxFit.fitHeight,
@@ -774,7 +774,7 @@ class _BreathingExercisesScreenState extends State<BreathingExercisesScreen>
             child: ClipPath(
               clipper: _CurvedClipper(),
               child: Opacity(
-                opacity: 0.35,
+                opacity: 0.15,
                 child: SvgPicture.asset(
                   'assets/doodle_2.svg',
                   fit: BoxFit.cover,
@@ -1029,16 +1029,17 @@ class _BreathingExercisesScreenState extends State<BreathingExercisesScreen>
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.25),
+                    color: AppColors.empathyOrange10,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: Colors.white.withOpacity(0.4),
+                      color: AppColors.empathyOrange70.withOpacity(0.25),
+
                       width: 1.5,
                     ),
                   ),
                   child: Icon(
                     Iconsax.arrow_left,
-                    color: Colors.white,
+                    color: AppColors.empathyOrange90,
                     size: 20,
                   ),
                 ),
@@ -1050,20 +1051,19 @@ class _BreathingExercisesScreenState extends State<BreathingExercisesScreen>
           if (_sessionActive)
             Positioned(
               top: 16,
-              left: 0,
-              right: 0,
+              right: 16,
               child: SafeArea(
                 child: Center(
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 24,
-                      vertical: 10,
+                      vertical: 12,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(20),
+                      color: AppColors.empathyOrange10,
+                      borderRadius: BorderRadius.circular(100),
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.3),
+                        color: AppColors.empathyOrange70.withOpacity(0.3),
                         width: 1.5,
                       ),
                     ),
@@ -1076,7 +1076,7 @@ class _BreathingExercisesScreenState extends State<BreathingExercisesScreen>
                               : _currentPhase.contains('Hold')
                               ? Iconsax.pause
                               : Iconsax.arrow_down,
-                          color: Colors.white,
+                          color: AppColors.empathyOrange80,
                           size: 18,
                         ),
                         const SizedBox(width: 8),
@@ -1085,7 +1085,7 @@ class _BreathingExercisesScreenState extends State<BreathingExercisesScreen>
                           style: GoogleFonts.urbanist(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color: Colors.white,
+                            color: AppColors.empathyOrange90,
                             letterSpacing: 0.5,
                           ),
                         ),

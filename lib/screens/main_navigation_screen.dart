@@ -209,16 +209,18 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
               scale: isActive ? 1.0 : 0.97,
               duration: const Duration(milliseconds: 250),
               curve: Curves.easeOut,
-              child: Icon(
-                isActive ? activeIcon : icon,
-                size: 24,
-                color: isActive
-                    ? AppColors.serenityBlue70
-                    : AppColors.serenityBlue60,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12.0),
+                child: Icon(
+                  isActive ? activeIcon : icon,
+                  size: 24,
+                  color: isActive
+                      ? AppColors.serenityBlue70
+                      : AppColors.serenityBlue60,
+                ),
               ),
             ),
             
-            const SizedBox(height: 4),
             
             // Label
             Text(
@@ -233,7 +235,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
               ),
             ),
             
-            const SizedBox(height: 4),
+            const SizedBox(height: 8),
             
             // Active indicator - minimal dot
             AnimatedContainer(

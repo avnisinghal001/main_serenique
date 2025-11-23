@@ -240,10 +240,21 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
       child: Stack(
         children: [
           // Curved background
+          
           Positioned.fill(
             child: CustomPaint(
               painter: CurvedHeaderPainter(),
+              child: Opacity(
+                opacity: 0.25,
+                child: SvgPicture.asset(
+                  'assets/doodle_1.svg',
+                  width: double.infinity,
+                  height: 180,
+                  fit: BoxFit.cover,
+                ),
+              ),
             ),
+            
           ),
           // Logo/SVG
           Align(
@@ -251,12 +262,12 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
             child: Padding(
               padding: const EdgeInsets.only(bottom: 40.0),
               child: AnimatedScale(
-                scale: keyboardVisible ? 0.7 : 1.0,
-                duration: const Duration(milliseconds: 300),
+                scale: keyboardVisible ? 0.9 : 1.0,
+                duration: const Duration(milliseconds: 1000),
                 child: SvgPicture.asset(
                   'assets/Logo.svg',
-                  height: keyboardVisible ? 70 : 160,
-                  width: keyboardVisible ? 70 : 160,
+                  height: 160,
+                  width: 160,
                   // colorFilter: const ColorFilter.mode(
                   //   Colors.white,
                   //   BlendMode.srcIn,

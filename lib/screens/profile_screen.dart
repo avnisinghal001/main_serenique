@@ -767,16 +767,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         GestureDetector(
                           onTap: _showProfileImageSelector,
                           child: Container(
-                            width: 100,
-                            height: 100,
-                            decoration: BoxDecoration(
-                              color: AppColors.serenityBlue60.withOpacity(0.15),
-                              shape: BoxShape.circle,
-                            ),
-                            padding: const EdgeInsets.all(16),
+                            width: 80,
+                            height: 80,
+                            // decoration: BoxDecoration(
+                            //   color: AppColors.serenityBlue60.withOpacity(0.15),
+                            //   shape: BoxShape.circle,
+                            // ),
+                            // padding: const EdgeInsets.all(16),
                             child: SvgPicture.asset(
                               'assets/PR$profileImageIndex.svg',
-                              fit: BoxFit.contain,
+                              fit: BoxFit.cover,
                             ),
                           ),
                         ),

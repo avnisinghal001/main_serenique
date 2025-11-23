@@ -145,7 +145,7 @@ class _BodyRelaxationScreenState extends State<BodyRelaxationScreen>
           right: 0,
           height: 350,
           child: Opacity(
-            opacity: 0.35,
+            opacity: 0.15,
             child: SvgPicture.asset(
               'assets/Group.svg',
               fit: BoxFit.fitHeight,
@@ -190,7 +190,7 @@ class _BodyRelaxationScreenState extends State<BodyRelaxationScreen>
             child: ClipPath(
               clipper: _CurvedClipper(),
               child: Opacity(
-                opacity: 0.35,
+                opacity: 0.15,
                 child: SvgPicture.asset(
                   'assets/doodle_1.svg',
                   fit: BoxFit.cover,
@@ -1686,7 +1686,7 @@ class _BodyRelaxationScreenState extends State<BodyRelaxationScreen>
                 color: Colors.white.withOpacity(0.7),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(Icons.arrow_back_rounded, color: AppColors.darkGreen),
+              child: Icon(Icons.arrow_back_rounded, color: AppColors.serenityBlue80),
             ),
             onPressed: () {
               setState(() {
@@ -1707,7 +1707,7 @@ class _BodyRelaxationScreenState extends State<BodyRelaxationScreen>
               style: GoogleFonts.poppins(
                 fontSize: 24,
                 fontWeight: FontWeight.w700,
-                color: AppColors.darkGreen,
+                color: AppColors.serenityBlue80,
               ),
             ),
           ),

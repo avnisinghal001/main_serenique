@@ -398,19 +398,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
   // Curved Header with Gradient Background
   Widget _buildCurvedHeader() {
     return SizedBox(
-      height: 280,
+      height: 300,
       child: Stack(
         children: [
           // Curved gradient background
           CustomPaint(
-            size: Size(double.infinity, 280),
+            size: Size(double.infinity, 300),
             painter: _CurvedHeaderPainter(),
           ),
           // Doodle SVG overlay with curved clipping
           ClipPath(
             clipper: _CurvedClipper(),
             child: Opacity(
-              opacity: 0.35,
+              opacity: 0.15,
               child: SvgPicture.asset(
                 'assets/doodle_1.svg',
                 width: double.infinity,
@@ -697,52 +697,65 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildInsightCard() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: AppColors.optimisticGray10,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: AppColors.serenityBlue30,
-            width: 1.5,
+      child: Stack(
+        children: [
+          // Main Card
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: AppColors.optimisticGray10,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.serenityBlue30, width: 1.5),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Today\'s Insight',
+                  style: GoogleFonts.urbanist(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.serenityBlue70,
+                    letterSpacing: 0.8,
+                  ).copyWith(fontFeatures: [const FontFeature.enable('smcp')]),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  '"$dailyQuote"',
+                  style: GoogleFonts.urbanist(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.serenityBlue90,
+                    height: 1.6,
+                    letterSpacing: 0.1,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  '— $dailyAuthor',
+                  style: GoogleFonts.urbanist(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.serenityBlue60,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Today\'s Insight',
-              style: GoogleFonts.urbanist(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppColors.serenityBlue70,
-                letterSpacing: 0.8,
-              ).copyWith(fontFeatures: [const FontFeature.enable('smcp')]),
+
+          // Positioned doodle SVG
+          Positioned(
+            top: 0,
+            right: 24,
+            child: SvgPicture.asset(
+              'assets/quote.svg',
+              width: 60, // adjust as needed
+              height: 60, // adjust as needed
             ),
-            const SizedBox(height: 16),
-            Text(
-              '"$dailyQuote"',
-              style: GoogleFonts.urbanist(
-                fontSize: 17,
-                fontWeight: FontWeight.w500,
-                color: AppColors.serenityBlue90,
-                height: 1.6,
-                letterSpacing: 0.1,
-              ),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              '— $dailyAuthor',
-              style: GoogleFonts.urbanist(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: AppColors.serenityBlue60,
-                fontStyle: FontStyle.italic,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

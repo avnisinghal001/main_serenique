@@ -1431,14 +1431,14 @@ class _SerebotChatScreenState extends State<SerebotChatScreen>
                             end: Alignment.bottomRight,
                           ),
                           shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.serenityBlue60.withOpacity(0.3),
-                              blurRadius: 12,
-                              spreadRadius: 1,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
+                          // boxShadow: [
+                          //   BoxShadow(
+                          //     color: AppColors.serenityBlue60.withOpacity(0.3),
+                          //     blurRadius: 12,
+                          //     spreadRadius: 1,
+                          //     offset: const Offset(0, 4),
+                          //   ),
+                          // ],
                         ),
                         child: Icon(
                           Icons.smart_toy_rounded,

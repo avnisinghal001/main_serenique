@@ -135,7 +135,7 @@ class _GroundingTechniquesScreenState extends State<GroundingTechniquesScreen>
           right: 0,
           height: 350,
           child: Opacity(
-            opacity: 0.35,
+            opacity: 0.15,
             child: SvgPicture.asset(
               'assets/Group_1.svg',
               fit: BoxFit.fitHeight,
@@ -180,7 +180,7 @@ class _GroundingTechniquesScreenState extends State<GroundingTechniquesScreen>
             child: ClipPath(
               clipper: _CurvedClipper(),
               child: Opacity(
-                opacity: 0.35,
+                opacity: 0.15,
                 child: SvgPicture.asset(
                   'assets/doodle_3.svg',
                   colorFilter: ColorFilter.mode(

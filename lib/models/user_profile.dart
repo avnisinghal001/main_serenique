@@ -62,7 +62,9 @@ class UserProfile {
           : DateTime.now(),
       lastPracticeTechnique: data['last_practice_technique'],
       practiceStats: data['practice_stats'] != null
-          ? PracticeStats.fromMap(data['practice_stats'] as Map<String, dynamic>)
+          ? PracticeStats.fromMap(
+              data['practice_stats'] as Map<String, dynamic>,
+            )
           : null,
     );
   }

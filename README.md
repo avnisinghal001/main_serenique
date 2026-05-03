@@ -1,6 +1,6 @@
 # 🍃 Serenique - AI Mental Wellness Flutter App
 
-> **Built by [Avni Singhal](https://www.linkedin.com/in/avnisinghal001)** | **[GitHub](https://github.com/avnisinghal001)**
+> **Built by [Avni Singhal](https://www.linkedin.com/in/avnisinghal001)** 
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.9.2+-02569B?style=flat&logo=flutter)](https://flutter.dev)
 [![Firebase](https://img.shields.io/badge/Firebase-Cloud-FFCA28?style=flat&logo=firebase)](https://firebase.google.com)
@@ -30,7 +30,6 @@ GEMINI_API_KEY=your-gemini-api-key-here
 - [Tech Stack](#️-tech-stack)
 - [Features](#-features)
 - [Project Structure](#-project-structure)
-- [Screens & UI Components](#-screens--ui-components)
 - [Firebase Integration](#-firebase-integration)
 - [Backend Integration](#-backend-integration)
 - [Setup & Installation](#️-setup--installation)
@@ -48,7 +47,7 @@ College students face unprecedented mental health challenges:
 - **75%** experience moderate to severe stress
 - **60%** struggle with anxiety and academic pressure
 - **45%** report poor sleep quality affecting their well-being
-- Traditional mental health resources are often inaccessible, expensive, or stigmatized
+- Traditional mental health resources are often inaccessible, expensive or stigmatized
 
 ### The Solution: Serenique Mobile App
 A **24/7 accessible AI mental wellness companion** that provides:
@@ -60,16 +59,16 @@ A **24/7 accessible AI mental wellness companion** that provides:
 - **Multi-Platform**: iOS, Android, Web, Windows, Linux, macOS
 
 ### Tech Innovation
-- **🤖 Google Gemini 2.5 Flash**: Fast, empathetic AI responses (1.5-3.5s average)
-- **🔥 Firebase Firestore**: Real-time data synchronization
-- **⚡ FastAPI Backend**: High-performance async REST API with parallel data fetching
-- **🎨 Flutter**: Beautiful cross-platform mobile experience with Material Design 3
-- **🧠 LangChain**: Structured AI outputs and prompt engineering
-- **📊 Smart Tool Recommendations**: AI scores 13 wellness tools (0-100) based on emotional context
+- **Google Gemini 2.5 Flash**: Fast, empathetic AI responses (2.5-4.5s average)
+- **Firebase Firestore**: Real-time data synchronization
+- **FastAPI Backend**: High-performance async REST API with parallel data fetching
+- **Flutter**: Beautiful cross-platform mobile experience with Material Design 3
+- **LangChain**: Structured AI outputs and prompt engineering
+- **Smart Tool Recommendations**: AI scores 13 wellness tools (0-100) based on emotional context
 
 ---
 
-## 🏗️ System Architecture
+## ⭐ System Architecture
 
 ```mermaid
 graph TB
@@ -87,12 +86,10 @@ graph TB
         B2[PersonaService<br/>HTTP Client]
         B3[Activity Service<br/>Firestore Queries]
         B4[Exercise Services<br/>4 Types]
-        B5[ChatCacheService<br/>Local Storage]
     end
     
     subgraph "Data Layer"
         C1[Firebase Firestore<br/>Real-time DB]
-        C2[Shared Preferences<br/>Local Cache]
         C3[HTTP Client<br/>REST API]
     end
     
@@ -139,7 +136,6 @@ graph TB
 
 3. **Data Layer** (Storage & Communication)
    - Firebase Firestore for cloud data
-   - SharedPreferences for local cache
    - HTTP client for backend API
 
 4. **Backend Layer** (AI Processing)
@@ -149,7 +145,7 @@ graph TB
 
 ---
 
-## 🎯 User Experience Flow
+## ⭐ User Experience Flow
 
 ### Complete User Journey
 
@@ -171,6 +167,7 @@ flowchart TD
     Welcome --> QuizScreen[10-Question Quiz]
     QuizScreen --> PersonaGen[Persona Loading<br/>AI Processing]
     PersonaGen --> Congrats[Congratulations]
+    Congrats --> Dash
     
     Quiz -->|Yes| Dash[Main Dashboard]
     
@@ -178,7 +175,6 @@ flowchart TD
     
     Nav -->|Chat| Chat[SereBot Chat<br/>AI Assistant]
     Nav -->|Tools| Toolkit[Wellness Toolkit]
-    Nav -->|Journal| Journal[Journaling]
     Nav -->|Profile| Profile[Profile & Settings]
     
     Toolkit --> Breathing[Breathing Exercises]
@@ -201,7 +197,7 @@ flowchart TD
 
 ---
 
-## 🛠️ Tech Stack
+## ⭐ Tech Stack
 
 ### Frontend Framework
 - **Flutter SDK**: 3.9.2+ (Dart 3.9.2+)
@@ -215,7 +211,7 @@ flowchart TD
 - **Firebase Core**: 3.3.0
 - **HTTP Client**: RESTful API communication with Vercel backend
 
-### AI Backend (serenique_cloud_server)
+### AI Backend
 - **Framework**: FastAPI (Python 3.9+)
 - **AI Model**: Google Gemini 2.5 Flash via LangChain
 - **Hosting**: Vercel Serverless Functions
@@ -224,42 +220,24 @@ flowchart TD
 ### Key Dependencies
 ```yaml
 dependencies:
-  # Firebase Suite
-  firebase_core: ^3.3.0           # Firebase initialization
-  firebase_auth: ^5.1.4           # Authentication
-  cloud_firestore: ^5.2.1         # Real-time database
-  
-  # UI & Design
-  google_fonts: ^6.1.0            # Typography (Inter, Urbanist, Poppins)
-  flutter_svg: ^2.0.10+1          # SVG rendering
-  lottie: ^3.1.0                  # Lottie animations
-  iconsax: ^0.0.8                 # Icon library
-  
-  # Networking & Communication
-  http: ^1.1.0                    # HTTP requests to backend
-  flutter_markdown: ^0.7.4        # Markdown rendering for AI responses
-  
-  # Media & Audio
-  audioplayers: ^6.1.0            # Audio playback for exercises
-  
-  # Data & Storage
-  shared_preferences: ^2.2.3      # Local storage for caching
-  intl: ^0.19.0                   # Internationalization & date formatting
-  
-  # Platform-specific
-  path_provider_windows: ^2.3.0   # Windows file paths
-  path_provider_linux: ^2.2.1     # Linux file paths
+  firebase_core: ^3.3.0         
+  firebase_auth: ^5.1.4           
+  cloud_firestore: ^5.2.1        
+  google_fonts: ^6.1.0            
+  flutter_svg: ^2.0.10+1          
+  lottie: ^3.1.0                  
+  iconsax: ^0.0.8                 
+  http: ^1.1.0                    
+  flutter_markdown: ^0.7.4       
+  audioplayers: ^6.1.0            
+  intl: ^0.19.0                   
+  path_provider_windows: ^2.3.0   
+  path_provider_linux: ^2.2.1     
 ```
-
-### Design System
-- **Color Palette**: Serenity Blue, Gentle Green, Mindful Peach, Optimistic Gray
-- **Typography**: Google Fonts (Inter for body, Urbanist for headings, Poppins for accents)
-- **Icons**: Iconsax icon pack (600+ icons)
-- **Animations**: Custom rotating loader, fade transitions, scale animations, Lottie yoga animation
 
 ---
 
-## ✨ Features
+## ⭐ Features
 
 ### 1. **Authentication & Onboarding**
 
@@ -298,7 +276,6 @@ sequenceDiagram
 
 #### 10-Question Psychological Quiz
 ```dart
-// Quiz questions designed by clinical psychology principles
 final List<QuizQuestion> quizQuestions = [
   QuizQuestion(
     id: 1,
@@ -343,7 +320,7 @@ sequenceDiagram
 - Coping mechanism (analytical/affective/mixed)
 - Stress level assessment
 - Personalized strengths & vulnerabilities
-- Custom 500-word chatbot system prompt
+- Custom 1000-word chatbot system prompt
 
 ### 3. **SereBot - AI Chat Assistant**
 
@@ -367,7 +344,7 @@ graph LR
     L --> M[Save Message]
     L --> N[Extract Insights]
     L --> O[Update State]
-    K --> P[Return to User<br/>1.5-3.5s]
+    K --> P[Return to User<br/>2.5-4.5s]
     
     style J fill:#DB4437,color:#fff
     style D fill:#4285F4,color:#fff
@@ -376,7 +353,7 @@ graph LR
 
 **Key Features**:
 - **Personalized Addressing**: AI uses user's full name
-- **Context-Aware**: Uses persona, recent chat history (last 5 messages), and key insights
+- **Context-Aware**: Uses persona, recent chat history (last 5 messages) and key insights
 - **Tool Recommendations**: Returns 13 wellness tool scores (0-100)
 - **Markdown Support**: Rich text formatting in responses
 - **Typing Indicator**: Animated dots while AI processes
@@ -491,35 +468,7 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
 }
 ```
 
-### 5. **Activity Tracking Dashboard**
-
-#### Weekly Activity Visualization
-```mermaid
-graph LR
-    A[Dashboard Screen] --> B[ActivityService]
-    B --> C{Query Firestore}
-    C -->|Last 7 Days| D[Breathing Sessions]
-    C -->|Last 7 Days| E[Grounding Sessions]
-    C -->|Last 7 Days| F[Mindfulness Sessions]
-    C -->|Last 7 Days| G[Body Relaxation Sessions]
-    
-    D --> H[Aggregate Counts]
-    E --> H
-    F --> H
-    G --> H
-    
-    H --> I[Display Cards]
-    I --> J[Breathing: 12 sessions]
-    I --> K[Grounding: 5 sessions]
-    I --> L[Mindfulness: 8 sessions]
-    I --> M[Body Relax: 3 sessions]
-    
-    style B fill:#4285F4,color:#fff
-    style H fill:#0F9D58,color:#fff
-    style I fill:#F4B400,color:#000
-```
-
-### 6. **Profile Management**
+### 5. **Profile Management**
 
 #### Profile Features
 ```dart
@@ -554,7 +503,7 @@ class ProfileScreen extends StatefulWidget {
 }
 ```
 
-### 7. **Animations & UI/UX**
+### 6. **Animations & UI/UX**
 
 #### Custom Rotating Loader
 ```dart
@@ -621,7 +570,7 @@ Lottie.asset(
 
 ---
 
-## 📁 Project Structure
+## ⭐ Project Structure
 
 ```
 final_serenique/
@@ -727,53 +676,7 @@ final_serenique/
 
 ---
 
-## 🎨 Screens & UI Components
-
-### 23 Screens Breakdown
-
-| Category | Screen | Purpose | Key Features |
-|----------|--------|---------|--------------|
-| **Authentication** | `login_screen.dart` | User sign-in | Email/password, Firebase Auth, persistent login |
-| | `signup_screen.dart` | Registration Step 1 | Email/password creation, validation |
-| | `signup_step2_screen.dart` | Profile Setup | Name, age, gender, profession, avatar |
-| | `password_reset_screen.dart` | Password recovery | Firebase password reset email |
-| | `verification_debug_screen.dart` | Email verification | Troubleshooting unverified accounts |
-| **Quiz** | `welcome_screen.dart` | Pre-quiz intro | Onboarding explanation, animations |
-| | `quiz_screen.dart` | Personality quiz | 10 questions, progress indicator |
-| | `quiz_loading_screen.dart` | Persona generation | Loading animation, API call |
-| | `congratulations_screen.dart` | Success screen | Quiz completion celebration |
-| **Chat** | `chat_screen.dart` | AI assistant | Markdown rendering, tool scores, infinite scroll |
-| | `saved_chats_screen.dart` | Chat history | Date-grouped conversations |
-| **Dashboard** | `dashboard_screen.dart` | Main hub | Navigation, quick access cards |
-| | `activity_screen.dart` | Activity tracking | Weekly session counts, Firestore queries |
-| **Toolkit** | `toolkit_screen.dart` | Wellness menu | 4 exercise categories |
-| | `breathing_screen.dart` | Breathing hub | 4 breathing techniques |
-| | `breathing_exercise_screen.dart` | Exercise execution | Animated breath guide, mood tracking |
-| | `grounding_screen.dart` | Grounding hub | 5-4-3-2-1 technique |
-| | `grounding_exercise_screen.dart` | Grounding execution | Sensory awareness steps |
-| | `mindfulness_screen.dart` | Mindfulness hub | 3 meditation types |
-| | `mindfulness_exercise_screen.dart` | Meditation execution | Lottie animations, guided steps |
-| | `body_relaxation_screen.dart` | Relaxation hub | PMR technique |
-| | `relaxation_exercise_screen.dart` | PMR execution | Progressive muscle relaxation |
-| **Profile** | `profile_screen.dart` | User management | Edit profile, preferences, persona controls, data export |
-| **Journaling** | `journal_screen.dart` | Journaling | Future feature placeholder |
-
-### 8 Service Classes
-
-| Service | File | Purpose | Methods |
-|---------|------|---------|---------|
-| **AuthService** | `auth_service.dart` | Firebase Auth | `signUp`, `signIn`, `signOut`, `resetPassword`, `sendVerification` |
-| **PersonaService** | `persona_service.dart` | Backend API | `generatePersona`, `chat`, `getChatHistory`, `deleteChatHistory`, `clearAllChatHistory` |
-| **ActivityService** | `activity_service.dart` | Activity tracking | `getWeeklyBreathingCount`, `getWeeklyGroundingCount`, `getWeeklyMindfulnessCount`, `getWeeklyRelaxationCount` |
-| **BreathingService** | `breathing_service.dart` | Breathing exercises | `saveSession`, `getSessions`, `deleteSession` |
-| **GroundingService** | `grounding_service.dart` | Grounding exercises | `saveSession`, `getSessions`, `deleteSession` |
-| **MindfulnessService** | `mindfulness_service.dart` | Mindfulness exercises | `saveSession`, `getSessions`, `deleteSession` |
-| **RelaxationService** | `relaxation_service.dart` | Body relaxation | `saveSession`, `getSessions`, `deleteSession` |
-| **ChatCacheService** | `chat_cache_service.dart` | Local chat cache | `getCachedMessages`, `cacheMessages`, `clearCache` |
-
----
-
-## 🔥 Firebase Integration
+## ⭐ Firebase Integration
 
 ### Firestore Collections Schema
 
@@ -936,27 +839,14 @@ sequenceDiagram
 
 ---
 
-## 🌐 Backend Integration
+## ⭐ Backend Integration
 
 ### API Base URL
 ```dart
 static const String baseUrl = 'https://sereniquecloudserver.vercel.app';
 ```
 
-### Backend Endpoints
-
-| Method | Endpoint | Purpose | Request Body | Response |
-|--------|----------|---------|--------------|----------|
-| POST | `/api/persona/generate` | Generate AI persona | `{userId, quizData}` | `UserPersona` object |
-| POST | `/api/chat` | Send chat message | `{userId, message}` | `{response, recommendedTools}` |
-| GET | `/api/chat/history/{userId}` | Get chat history | - | `List<ChatMessage>` |
-| DELETE | `/api/chat/history/{userId}/{messageId}` | Delete single message | - | `{success: true}` |
-| DELETE | `/api/chat/history/{userId}` | Clear all chat history | - | `{success: true}` |
-| GET | `/api/persona/{userId}` | Get user persona | - | `UserPersona` object |
-| PUT | `/api/persona/{userId}` | Update persona | `{updatedFields}` | `UserPersona` object |
-| DELETE | `/api/persona/{userId}` | Delete persona | - | `{success: true}` |
-
-### Backend Architecture (serenique_cloud_server)
+### Backend Architecture
 
 ```mermaid
 graph TD
@@ -1036,7 +926,7 @@ sequenceDiagram
     
     API-->>Client: {response, recommendedTools}
     
-    Note over Client: RESPONSE TIME: 1.5-3.5s
+    Note over Client: RESPONSE TIME: 2.5-4.5s
 ```
 
 ### Backend Tech Stack (Python 3.9+)
@@ -1049,7 +939,7 @@ sequenceDiagram
 
 ---
 
-## ⚙️ Setup & Installation
+## ⭐ Setup & Installation
 
 ### Prerequisites
 - Flutter SDK 3.9.2+ ([Install Flutter](https://flutter.dev/docs/get-started/install))
@@ -1111,7 +1001,7 @@ Update `persona_service.dart` base URL to `http://localhost:8000` for local test
 
 ---
 
-## 🛠️ Configuration
+## ⭐ Configuration
 
 ### Environment Variables
 Create `.env` file (optional, for local backend):
@@ -1145,7 +1035,7 @@ class AppColors {
 
 ---
 
-## 🚀 Development
+## ⭐ Development
 
 ### Run Application
 ```powershell
@@ -1209,7 +1099,7 @@ flutter test
 
 ---
 
-## ⚡ Performance Optimizations
+## ⭐ Performance Optimizations
 
 ### 1. **Token Reduction (70% decrease)**
 - **Before**: Full chat history sent to AI (~500-1000 tokens)
@@ -1221,30 +1111,20 @@ flutter test
 - **Time saved**: ~400ms per request
 
 ### 3. **Response Time**
-- **Average**: 1.5-3.5 seconds
-- **Breakdown**:
-  - Data fetch: 250ms (parallel)
-  - Context building: 50ms
-  - AI generation: 1200-3000ms (varies by length)
-  - Background tasks: 200ms (async, doesn't block response)
+- **Average**: 2.5-4.5 seconds
 
-### 4. **Local Caching**
-- `ChatCacheService` stores last 50 messages in SharedPreferences
-- Reduces Firestore reads on app restart
-- Auto-syncs with backend on new messages
-
-### 5. **Lazy Loading**
+### 4. **Lazy Loading**
 - Chat history paginated (20 messages per page)
 - Infinite scroll with `ScrollController`
 - Only loads visible data
 
 ---
 
-## 🔒 Security
+## ⭐ Security
 
 ### Authentication
 - Email verification required before app access
-- Password minimum 8 characters
+- Password minimum 6 characters
 - Firebase Authentication for secure token management
 
 ### Data Privacy
@@ -1265,20 +1145,6 @@ flutter test
 
 ---
 
-## 📊 Performance Metrics
-
-| Metric | Value | Details |
-|--------|-------|---------|
-| **App Size (APK)** | ~25 MB | Release build with dependencies |
-| **Startup Time** | <2 seconds | Cold start to dashboard |
-| **Chat Response** | 1.5-3.5s | Average AI response time |
-| **Token Usage** | 150-300 tokens | Per chat request (70% reduction) |
-| **Firestore Reads** | 4-6 per chat | Parallel fetching optimized |
-| **Local Storage** | <5 MB | Cached messages + preferences |
-| **Memory Usage** | ~150 MB | Runtime memory on Android |
-
----
-
 ## 📞 Support & Contact
 
 - **Developer**: Avni Singhal
@@ -1288,17 +1154,10 @@ flutter test
 
 ---
 
-## 📄 License
-
-This project is proprietary and confidential. Unauthorized copying, modification, distribution, or use is strictly prohibited.
-
-© 2024 Avni Singhal. All Rights Reserved.
-
----
-
-## 🙏 Acknowledgments
+## ⭐ Acknowledgments
 
 - **Google Gemini AI**: For powerful language model
+- **Vercel**: For generous deployment infrastructure
 - **Firebase**: For seamless backend infrastructure
 - **Flutter Team**: For exceptional cross-platform framework
 - **LangChain**: For AI orchestration tools
@@ -1306,4 +1165,4 @@ This project is proprietary and confidential. Unauthorized copying, modification
 
 ---
 
-**Built with ❤️ by Avni Singhal** | **Powered by 🤖 Google Gemini 2.5 Flash**
+**Built with ❤️ by Avni Singhal**

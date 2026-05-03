@@ -8,6 +8,16 @@
 [![Material Design](https://img.shields.io/badge/Material-Design%203-757575?style=flat&logo=material-design)](https://m3.material.io/)
 [![Google Gemini](https://img.shields.io/badge/Gemini-2.5%20Flash-4285F4?style=flat&logo=google)](https://ai.google.dev)
 
+
+---
+⚠️ **Note:** AI chat requires a valid Gemini API key. If not configured, the app still runs but AI responses may not work.
+
+👉 To use AI chat, create a `.env` file in the project root (see `.env.example`) and add your Gemini API key:
+
+```
+GEMINI_API_KEY=your-gemini-api-key-here
+```
+
 **Serenique** is a comprehensive mental wellness Flutter application designed specifically for **college students** dealing with stress, anxiety, sleep issues, and academic pressure. Powered by **Google Gemini 2.5 Flash AI** and built with psychological principles, Serenique provides personalized, empathetic support through an intelligent conversational interface.
 
 ---

@@ -7,6 +7,25 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:2957169306:android:ad544c59540261ce6a0523",
+        "android_client_info": {
+          "package_name": "app.serenique.mentalwell"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDchZu7tmPPuzuXp5pCM8_q9Ho_Mvs9qx8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:2957169306:android:3f434ecf146b93c96a0523",
         "android_client_info": {
           "package_name": "com.example.serenique"

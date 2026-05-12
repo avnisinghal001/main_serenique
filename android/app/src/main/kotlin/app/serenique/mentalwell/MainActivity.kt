@@ -1,4 +1,4 @@
-package com.example.serenique
+package app.serenique.mentalwell
 
 import io.flutter.embedding.android.FlutterActivity
 

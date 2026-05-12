@@ -3,8 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
 import 'quiz_screen.dart';
 
-/// Welcome Screen - Flat UI Design
-/// 
+/// Welcome Screen
+
 /// Design: Silicon Valley minimalism with inverted circle layout
 /// - Flat blue gradient background
 /// - Silhouette icon placeholder (user replaceable with SVG)
@@ -61,7 +61,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             ),
           ),
 
-          // Silhouette icon placeholder (user can replace with SVG)
+          // Silhouette icon placeholder (can replace with SVG)
           Positioned(
             top: MediaQuery.of(context).padding.top,
             left: 0,
@@ -74,7 +74,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 color: Colors.white.withOpacity(0.15),
               ),
             ),
-            // TO USE SVG: Replace with:
+            // TO Use SVG: Replace with:
             // child: SvgPicture.asset(
             //   'assets/welcome_illustration.svg',
             //   width: MediaQuery.of(context).size.width,
@@ -123,7 +123,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
                       const SizedBox(height: 40),
 
-                      // CTA Button - flat design with subtle scale
+                      // CTA Button
                       GestureDetector(
                         onTapDown: (_) => setState(() => _isButtonPressed = true),
                         onTapUp: (_) {
@@ -181,7 +181,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
                       const SizedBox(height: 32),
 
-                      // Privacy reassurance card - flat style
+                      // Privacy reassurance card
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
@@ -226,7 +226,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   }
 }
 
-/// Inverted curved top painter (matches other screens)
+/// Inverted curved top painter
 class InvertedCurvedTopPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -252,4 +252,3 @@ class InvertedCurvedTopPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
-

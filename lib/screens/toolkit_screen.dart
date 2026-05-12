@@ -9,7 +9,7 @@ import 'mindfulness_meditation_screen.dart';
 import 'body_relaxation_screen.dart';
 import 'serebot_chat_screen.dart';
 
-/// Wellness Toolkit Screen - Flat UI Design
+/// Wellness Toolkit Screen
 ///
 /// SF-startup style with:
 /// - Ultra-clean flat aesthetic
@@ -40,7 +40,6 @@ class _ToolkitScreenState extends State<ToolkitScreen> {
       body: Stack(
         children: [
           // Large background doodle - top-right
-
           // Chatbot decoration - bottom-right
           Positioned(
             bottom: 80,
@@ -96,7 +95,6 @@ class _ToolkitScreenState extends State<ToolkitScreen> {
                     const SizedBox(height: 40),
 
                     // Chat with Serebot Card
-
                     // Toolkit Grid - 2x2
                     GridView.count(
                       shrinkWrap: true,
@@ -190,7 +188,6 @@ class _ToolkitScreenState extends State<ToolkitScreen> {
     );
   }
 
-  /// Navigate with smooth transition
   void _navigateToScreen(BuildContext context, Widget screen) {
     Navigator.push(
       context,
@@ -242,7 +239,7 @@ class _ToolkitScreenState extends State<ToolkitScreen> {
         ),
         child: Stack(
           children: [
-            // Background SVG - fills entire container
+            // Background SVG
             Positioned.fill(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
@@ -256,7 +253,7 @@ class _ToolkitScreenState extends State<ToolkitScreen> {
               ),
             ),
 
-            // Content on top - z-index 1
+            // Content on top
             Positioned.fill(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -347,7 +344,7 @@ class _ToolkitScreenState extends State<ToolkitScreen> {
           ),
           child: Stack(
             children: [
-              // Background doodle inside card - fills entire container
+              // Background doodle inside card
               Positioned.fill(
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(18),

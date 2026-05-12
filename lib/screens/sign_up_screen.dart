@@ -121,7 +121,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       return;
     }
 
-    // Move to step 2
+    // Step 2
     setState(() {
       _currentStep = 1;
     });
@@ -239,7 +239,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       backgroundColor: AppColors.serenityBlue60,
       body: Stack(
         children: [
-          // Blue background gradient - full screen
+          // Blue background gradient
           Positioned.fill(
             child: Container(
               decoration: BoxDecoration(
@@ -352,7 +352,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
           const SizedBox(height: 32),
           
-          // Show different forms based on current step
+          // Different forms based on current step
           if (_currentStep == 0) ..._buildPersonalDetailsForm() else ..._buildAccountSetupForm(),
 
           if (_errorMessage != null) ...[
